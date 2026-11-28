@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>TechGen Interactive Exam — امتحان تطبيقات الويب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Consolas&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#091a3c; --canvas:#07152e; --card:#11264a; --card2:#15315b;
+  --blue:#1165df; --cyan:#27c7ec; --orange:#ff7437; --green:#12b99d;
+  --purple:#8b60ea; --red:#ff5a5a; --ink:#ffffff; --muted:#a9bad9;
+  --border:#2b4a73; --field:#0b1e3d;
+}
+@media (prefers-color-scheme: light){
+  :root{ --canvas:#eef3fb; --card:#ffffff; --card2:#f2f6fd; --ink:#12294d; --muted:#4d6488; --border:#c4d4ea; --field:#ffffff; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--canvas);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.8;min-height:100vh}
+button,input{font-family:inherit}
+button,[role="button"]{min-height:44px}
+.no-select{-webkit-user-select:none;user-select:none}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.hero{text-align:center;padding:28px 10px 8px}
+.badge{display:inline-block;border:1px solid var(--cyan);color:var(--cyan);border-radius:999px;padding:3px 16px;font-weight:800;font-size:13px;letter-spacing:.5px}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:900;margin:12px 0 4px;line-height:1.4}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:var(--muted);margin:4px 0;font-size:17px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 22px;margin:18px 0;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.panel h2{margin:0 0 10px;font-size:23px;font-weight:900}
+.panel h3{margin:16px 0 6px;font-size:18px;font-weight:800}
+label.flabel{display:block;font-weight:800;margin-bottom:8px}
+input.name{width:100%;background:var(--field);border:2px solid var(--border);border-radius:12px;color:var(--ink);padding:13px 16px;font-size:19px;font-weight:700}
+input.name:focus{outline:none;border-color:var(--cyan)}
+.btn{border:1px solid var(--border);background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 22px;font-weight:800;font-size:16px;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.success{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.big{width:100%;font-size:19px;padding:14px;margin-top:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.rule{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px}
+.rule b{display:block;font-size:16px}
+.msg{border-radius:12px;padding:14px 18px;font-weight:700;margin:14px 0}
+.msg.err{background:rgba(255,90,90,.14);border:1px solid var(--red);color:var(--ink)}
+.msg.ok{background:rgba(18,185,157,.14);border:1px solid var(--green)}
+.msg.warn{background:rgba(255,116,55,.14);border:1px solid var(--orange)}
+.hidden{display:none!important}
+/* ===== Exam header ===== */
+.exam-head{position:sticky;top:0;z-index:50;background:var(--canvas);border-bottom:2px solid var(--border);padding:10px 0}
+.exam-head .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding:0 16px}
+.chip-info{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
+.timer{font-size:22px;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.progressbar{height:9px;background:var(--card);border:1px solid var(--border);border-radius:99px;overflow:hidden;max-width:980px;margin:8px auto 0}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0%}
+/* ===== Question card + watermark ===== */
+.qcard{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 24px;margin:20px 0}
+.qcard .content{position:relative;z-index:3}
+.wm-layer{position:absolute;inset:-60px;z-index:1;pointer-events:none;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 14px;opacity:.15}
+.wm-layer span{font-weight:900;font-size:14px;white-space:nowrap;color:var(--ink)}
+.fx-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.scan-layer{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(rgba(39,199,236,.10) 1px,transparent 1.4px),repeating-linear-gradient(0deg,rgba(140,170,220,.055) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(39,199,236,.055) 0 1px,transparent 1px 7px),repeating-linear-gradient(45deg,rgba(140,170,220,.035) 0 1px,transparent 1px 11px);background-size:22px 22px,auto,auto,auto;animation:scanShift 1.4s linear infinite}
+@keyframes scanShift{from{background-position:0 0,0 0,0 0,0 0}to{background-position:11px 22px,0 5px,7px 0,11px 0}}
+@media (prefers-reduced-motion: reduce){.scan-layer{animation:none}}
+.level{display:inline-block;border-radius:8px;padding:2px 12px;font-size:13px;font-weight:900;color:#fff}
+.level.medium{background:var(--blue)} .level.hard{background:var(--orange)} .level.extreme{background:#c2185b}
+.qnum{color:var(--muted);font-weight:800;font-size:14px}
+.qtext{font-size:clamp(19px,2.6vw,23px);font-weight:800;line-height:1.9;margin:8px 0 18px}
+.qtext code, .opt code{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace;background:rgba(39,199,236,.13);border-radius:6px;padding:1px 7px;font-size:.92em}
+.opts{display:grid;gap:11px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:right;width:100%;background:var(--card2);border:2px solid var(--border);border-radius:13px;padding:13px 16px;color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;line-height:1.75}
+.opt .letter{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--canvas);border:1px solid var(--border);display:grid;place-items:center;font-weight:900;font-size:15px}
+.opt.selected{border-color:var(--cyan);background:rgba(39,199,236,.12)}
+.opt.selected .letter{background:var(--cyan);color:#06263a}
+.navrow{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:14px 0}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.palette button{width:40px;height:40px;min-height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--ink);font-weight:800;cursor:pointer;font-size:13px;padding:0}
+.palette button.answered{background:var(--blue);border-color:var(--blue);color:#fff}
+.palette button.current{outline:3px solid var(--cyan);outline-offset:1px}
+.palette button.extremeB{border-color:#c2185b}
+/* ===== Blue encryption screen ===== */
+#blueScreen{position:fixed;inset:0;z-index:9999;background:#0030b8;background-image:repeating-linear-gradient(45deg,#0030b8 0 26px,#0038d6 26px 52px);color:#fff;display:none;place-items:center;text-align:center;padding:24px}
+#blueScreen.show{display:grid}
+#blueScreen .big{font-size:clamp(26px,5vw,42px);font-weight:900}
+#blueScreen .enc{font-family:Consolas,monospace;direction:ltr;opacity:.65;font-size:14px;word-break:break-all;max-width:640px;margin:14px auto}
+/* ===== Results / review ===== */
+.score-big{font-size:clamp(48px,9vw,84px);font-weight:900;color:var(--cyan);text-align:center;line-height:1.2}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px}
+.review-item{border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0;background:var(--card);position:relative;overflow:hidden}
+.review-item .content{position:relative;z-index:3}
+.review-item.correct{border-color:var(--green)} .review-item.wrong{border-color:var(--red)}
+.explain{background:rgba(39,199,236,.10);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+.ansline{font-size:15px;margin:3px 0}
+.ansline.ok{color:var(--green);font-weight:800}.ansline.bad{color:var(--red);font-weight:800}
+details.teacher{background:var(--card);border:1px dashed var(--orange);border-radius:14px;padding:16px 20px;margin:18px 0}
+details.teacher summary{cursor:pointer;font-weight:900;font-size:17px;min-height:44px}
+pre.script{direction:ltr;text-align:left;background:#050e20;color:#b6e6ff;border-radius:12px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:100%}
+ol.steps li{margin:6px 0}
+.small{font-size:14px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:900;background:rgba(2,8,20,.75);display:none;place-items:center;padding:18px}
+.modal.show{display:grid}
+.modal .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:480px;width:100%}
+@media(max-width:560px){.panel{padding:20px 15px}.qcard{padding:22px 15px}.opt{font-size:16px}}
+@media print{body{display:none}}
+</style>
+</head>
+<body class="no-select">
+
+<!-- ================= شاشة مغلق / تسجيل الدخول ================= -->
+<div class="wrap" id="loginScreen">
+  <div class="hero" id="loginHero">
+    <h1>الامتحان التفاعلي — <span>تطبيقات الويب</span></h1>
+  </div>
+
+  <div id="closedBox" class="msg err hidden" role="alert">الامتحان غير متاح حالياً</div>
+
+  <div class="panel" id="loginPanel">
+    <h2>تسجيل دخول الطالب</h2>
+    <label class="flabel" for="studentName">الاسم الكامل *</label>
+    <input class="name" id="studentName" type="text" autocomplete="off" placeholder="مثال: أحمد محمد علي حسن">
+    <label class="flabel" for="groupName" style="margin-top:14px">المجموعة *</label>
+    <input class="name" id="groupName" type="text" autocomplete="off" placeholder="مثال: مجموعة السبت 4 عصرًا">
+    <label class="flabel" for="phoneNumber" style="margin-top:14px">رقم الموبايل *</label>
+    <input class="name" id="phoneNumber" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01001234567">
+    <div class="msg err hidden" id="loginError" role="alert"></div>
+    <div class="msg err hidden" id="duplicateBox" role="alert"></div>
+    <button class="btn primary big" id="startBtn">بدء الامتحان ←</button>
+    <p class="small" id="resumeNote"></p>
+  </div>
+
+</div>
+
+<!-- ================= شاشة الامتحان ================= -->
+<div id="examScreen" class="hidden">
+  <div class="exam-head">
+    <div class="row">
+      <span class="chip-info">👤 <span id="headName"></span></span>
+      <span class="chip-info">👥 <span id="headGroup"></span></span>
+      <span class="chip-info">📱 <span id="headPhone"></span></span>
+      <span class="chip-info">⏱️ المتبقي: <span class="timer" id="timer">60:00</span></span>
+      <span class="chip-info">✅ أجبت: <span id="answeredCount">0</span></span>
+    </div>
+    <div class="progressbar"><i id="progressFill"></i></div>
+  </div>
+  <div class="wrap">
+    <div class="qcard" id="qcard">
+      <div class="wm-layer" id="wmLayer" aria-hidden="true"></div>
+      <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+      <div class="content">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="qnum" id="qNum">السؤال 1</span>
+        </div>
+        <div class="qtext" id="qText"></div>
+        <div class="opts" id="qOpts"></div>
+      </div>
+      <div class="scan-layer" aria-hidden="true"></div>
+    </div>
+    <div class="navrow">
+      <button class="btn" id="prevBtn">→ السابق</button>
+      <button class="btn danger" id="submitBtn">تسليم الامتحان ✓</button>
+      <button class="btn primary" id="nextBtn">التالي ←</button>
+    </div>
+    <details>
+      <summary style="cursor:pointer;font-weight:800;min-height:44px">🗺️ خريطة الأسئلة</summary>
+      <div class="palette" id="palette"></div>
+    </details>
+  </div>
+</div>
+
+<!-- ================= شاشة النتيجة ================= -->
+<div class="wrap hidden" id="resultScreen">
+  <div class="hero"><span class="badge">تم التسليم</span><h1>نتيجتك يا <span id="resName"></span></h1></div>
+  <div class="panel">
+    <div class="score-big"><span id="resScore">0</span> / 100</div>
+    <p style="text-align:center" class="small">المجموعة: <b id="resGroup" style="color:var(--ink)"></b> · رقم الموبايل: <b id="resPhone" style="color:var(--ink)"></b></p>
+    <p style="text-align:center" id="resMsg"></p>
+    <div class="stats">
+      <div class="stat"><b id="resPct">0%</b>النسبة المئوية</div>
+      <div class="stat"><b id="resCorrect" style="color:var(--green)">0</b>إجابات صحيحة</div>
+      <div class="stat"><b id="resWrong" style="color:var(--red)">0</b>إجابات خاطئة</div>
+    </div>
+    <div class="msg ok" id="sendStatus">جارٍ حفظ النتيجة…</div>
+    <p class="small">وقت البدء: <span id="resStart"></span> · وقت التسليم: <span id="resSubmit"></span></p>
+  </div>
+</div>
+
+<!-- ================= شاشة التشفير الزرقاء ================= -->
+<div id="blueScreen" role="alert">
+  <div>
+    <div class="big">🔐 تم إيقاف الامتحان</div>
+    <p>الطالب: <b id="blueName"></b></p>
+    <div class="enc" id="blueEnc"></div>
+    <p>جارٍ إنهاء الامتحان وتسليمه تلقائيًا…</p>
+  </div>
+</div>
+
+<!-- ================= نافذة تحذير مغادرة التبويب ================= -->
+<div class="modal" id="warnModal" role="alertdialog" aria-live="assertive">
+  <div class="box" style="border-color:var(--orange)">
+    <h3 style="margin-top:0;color:var(--orange)">⚠️ تحذير — مغادرة تبويب الامتحان</h3>
+    <div id="warnCount" style="font-size:26px;font-weight:900;text-align:center;margin:8px 0"></div>
+    <p id="warnText"></p>
+    <button class="btn primary big" id="warnOk">فهمت، متابعة الامتحان</button>
+  </div>
+</div>
+
+<!-- ================= نافذة تأكيد التسليم ================= -->
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3 style="margin-top:0">تأكيد التسليم</h3>
+    <p id="confirmText"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn success" id="confirmYes" style="flex:1">نعم، سلّم الآن</button>
+      <button class="btn" id="confirmNo" style="flex:1">متابعة الحل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   ⚙️ إعدادات الامتحان — عدّل هنا فقط
+   ---------------------------------------------------------------------
+   1) ضع رابط Google Apps Script Web App الخاص بك بين علامتي التنصيص:
+   ===================================================================== */
+var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSC2-cmRgGgF2trxyBHJ6i2Bbny2KwevGkoGLp4Idxaj5ERQqZabhdaVUnFB_QhDjQ/exec";
+
+/* 2) تاريخ إتاحة الامتحان — اليوم المسموح به فقط (عدّل هذا السطر لتغيير اليوم):
+      الامتحان متاح في هذا التاريخ فقط، من 15:00 حتى 00:00 بتوقيت جهاز الطالب.
+      سطر التحقق من الوقت هو الدالة isExamOpen() بالأسفل. */
+var ALLOWED_DATE = "2026-11-28";
+
+/* >>> للاختبار قبل الموعد: غيّر السطر التالي إلى true مؤقتًا <<< */
+var BYPASS_TIME_WINDOW_FOR_TESTING = false;
+
+var EXAM_DURATION_SECONDS = 60 * 60; // 60 دقيقة
+var LS_START = 'techgen_exam_start', LS_NAME = 'techgen_exam_name',
+    LS_GROUP = 'techgen_exam_group', LS_PHONE = 'techgen_exam_phone',
+    LS_ANS = 'techgen_exam_answers', LS_SWITCH = 'techgen_exam_switches',
+    LS_DONE = 'techgen_exam_submitted',
+    LS_ATTEMPT = 'techgen_exam_attempt',
+    LS_CURRENT = 'techgen_exam_current', LS_REMAIN = 'techgen_exam_remaining',
+    LS_STATE = 'techgen_exam_session_state', LS_SESSION = 'techgen_exam_session',
+    LS_RESULT = 'techgen_exam_result';
+var MAX_TAB_WARNINGS = 3; // عدد تحذيرات مغادرة التبويب قبل الإنهاء التلقائي (المخالفة الرابعة تُنهي الامتحان)
+/* ===================================================================== */
+</script>
+<script>
+/* ================= بنك الأسئلة: 100 سؤال من الدروس 1-3 و 2-3 و 3-3 =================
+   المستويات: 1–50 متوسط (Medium) · 51–70 صعب (Hard) · 71–100 متقدم جدًا (Extreme)
+   a = رقم الإجابة الصحيحة (0..3) · e = الشرح/التغذية الراجعة بعد التسليم          */
+var QUESTIONS = [
+{q:"أي طبقة في بنية تطبيق الويب مسؤولة عن عرض المحتوى للمستخدم واستقبال إدخاله وإظهار النتائج؟",o:["قاعدة البيانات (Database)","الواجهة الخلفية (Backend)","الواجهة الأمامية (Frontend)","الخادم فقط"],a:2,l:"medium",e:"الواجهة الأمامية هي ما يشاهده المستخدم داخل المتصفح: الصفحات والنماذج والنتائج."},
+{q:"ما الوظيفة الأساسية للواجهة الخلفية (Backend)؟",o:["حفظ البيانات بشكل دائم فقط","استقبال الطلبات ومعالجتها وتطبيق قواعد التطبيق وتجهيز الاستجابة","رسم الصفحات بالألوان والخطوط فقط","إدخال كلمة البحث"],a:1,l:"medium",e:"الخلفية تستقبل طلبات الأمامية، تطبّق القواعد، وقد تتصل بقاعدة البيانات للحصول على المعلومات."},
+{q:"ما الدور الأساسي لقاعدة البيانات (Database)؟",o:["عرض نتائج البحث","تخزين المعلومات واسترجاعها عند الحاجة","تنفيذ قواعد التطبيق","استقبال نقرات المستخدم"],a:1,l:"medium",e:"قاعدة البيانات تحفظ معلومات مثل المستخدمين والمنتجات والطلبات وتتيح توفيرها عند الحاجة."},
+{q:"ما التعريف الأدق لتطبيق الويب (Web Application)؟",o:["برنامج لا يعمل إلا بدون متصفح","برنامج أو خدمة يعمل عبر متصفح الويب وقد يسمح بالتفاعل","ملف نصي ثابت على الجهاز","تطبيق يُثبَّت محليًا دائمًا"],a:1,l:"medium",e:"تطبيقات الويب تعمل عبر المتصفح وتسمح للمستخدم بالتفاعل، ولا تحتاج تثبيتًا محليًا بالضرورة."},
+{q:"في مثال البحث عن منتج: أين يُدخل المستخدم كلمة البحث أولًا؟",o:["في قاعدة البيانات مباشرة","في الواجهة الخلفية","في الواجهة الأمامية (Frontend)","في سجل الطلبات"],a:2,l:"medium",e:"الإدخال والعرض مسؤولية الواجهة الأمامية؛ هي نقطة تفاعل المستخدم مع التطبيق."},
+{q:"في متجر إلكتروني، من يتحقق من المخزون قبل إتمام الطلب؟",o:["الواجهة الأمامية","الواجهة الخلفية (Backend)","المتصفح وحده","قاعدة البيانات دون أي معالجة"],a:1,l:"medium",e:"التحقق من المخزون قاعدة من قواعد التطبيق، وتطبيق القواعد مسؤولية الواجهة الخلفية."},
+{q:"أين تُحفظ معلومات المنتجات وسجل الطلبات وبيانات العملاء في المتجر الإلكتروني؟",o:["في الواجهة الأمامية","في ذاكرة المتصفح المؤقتة فقط","في قاعدة البيانات","في عنوان الصفحة"],a:2,l:"medium",e:"المنتجات والطلبات وبيانات العملاء معلومات تحتاج حفظًا دائمًا واسترجاعًا — وظيفة قاعدة البيانات."},
+{q:"يُعد متصفح الويب في نموذج الاتصال مثالًا على:",o:["الخادم (Server)","العميل (Client)","قاعدة البيانات","البروتوكول"],a:1,l:"medium",e:"العميل هو جهاز أو برنامج يرسل طلبًا إلى خدمة على الخادم، والمتصفح وتطبيق الهاتف مثالان عليه."},
+{q:"ما الذي يفعله الخادم (Server) عند وصول طلب إليه؟",o:["يعرض الصفحة على شاشة المستخدم","يستقبل الطلب ويعالجه ويعيد الاستجابة","يُدخل البيانات نيابة عن المستخدم","يحذف الطلب"],a:1,l:"medium",e:"الخادم هو الجانب الذي يستقبل الطلبات من العملاء ويعالجها ويعيد الاستجابات."},
+{q:"ما دور البروتوكول (Protocol) في اتصال تطبيقات الويب؟",o:["تخزين البيانات","رسم الواجهة","تحديد قواعد تبادل الرسائل بين العميل والخادم","تسريع المعالج"],a:2,l:"medium",e:"البروتوكول يحدد القواعد المستخدمة في التواصل وتبادل الرسائل بين الطرفين."},
+{q:"ما الترتيب الصحيح لرحلة طلب البحث عن منتج؟",o:["قاعدة البيانات ← الأمامية ← الخلفية ← المستخدم","الأمامية ترسل ← الخلفية تطلب من قاعدة البيانات ← القاعدة تعيد المعلومات ← الخلفية تجهّز ← الأمامية تعرض","الخلفية تعرض ← القاعدة تُدخل ← الأمامية تحفظ","المستخدم ← قاعدة البيانات مباشرة ← الشاشة"],a:1,l:"medium",e:"هذه هي الخطوات الست في درس البنية: إدخال، إرسال، طلب بيانات، إرجاع، تجهيز استجابة، عرض."},
+{q:"ماذا يحدث غالبًا إذا غابت الواجهة الأمامية عن التطبيق؟",o:["تُحفظ البيانات أسرع","لا توجد وسيلة ليتفاعل المستخدم ويرى النتائج","تعمل قواعد التطبيق تلقائيًا للمستخدم","يتحول الخادم إلى متصفح"],a:1,l:"medium",e:"بدون واجهة أمامية: كيف يتلقى التطبيق إدخال المستخدم ويعرض له النتيجة؟"},
+{q:"ماذا يحدث إذا غابت الواجهة الخلفية؟",o:["لا يستطيع أحد معالجة الطلبات وتطبيق قواعد التطبيق","تختفي الألوان فقط","تُحذف قاعدة البيانات","يصبح الموقع أسرع دائمًا"],a:0,l:"medium",e:"بدون خلفية: من يعالج الطلبات ويطبّق القواعد ويتحكم في الوصول إلى البيانات؟"},
+{q:"ماذا يحدث إذا غاب تخزين البيانات (قاعدة البيانات)؟",o:["تتوقف الألوان","لا يستطيع التطبيق الاحتفاظ بالمعلومات والسجلات واسترجاعها عند الحاجة","لا يمكن رسم الأزرار","يتوقف البروتوكول"],a:1,l:"medium",e:"بدون تخزين: كيف يحتفظ التطبيق بالمعلومات والسجلات ويوفرها عند الحاجة؟"},
+{q:"ماذا تعني بنية الطبقات الثلاث (Three-tier Architecture)؟",o:["ثلاثة متصفحات تعمل معًا","تقسيم التطبيق إلى واجهة أمامية وواجهة خلفية وقاعدة بيانات تتعاون","ثلاث قواعد بيانات فقط","ثلاثة خوادم متطابقة"],a:1,l:"medium",e:"هي تقسيم مسؤوليات التطبيق إلى ثلاث طبقات متعاونة: عرض، معالجة، تخزين."},
+{q:"في منصة مشاركة فيديو، أين يُحفظ سجل المشاهدات ومعلومات المستخدمين؟",o:["في الواجهة الأمامية","في قاعدة البيانات","في زر التشغيل","في شاشة العرض"],a:1,l:"medium",e:"بيانات الفيديوهات والمستخدمين وسجل المشاهدة بيانات محفوظة — مكانها قاعدة البيانات."},
+{q:"في شبكة تواصل اجتماعي، من يتحكم في الإشعارات الفورية وإرسال المشاركات؟",o:["قاعدة البيانات وحدها","الواجهة الأمامية وحدها","الواجهة الخلفية (Backend)","المتصفح دون خادم"],a:2,l:"medium",e:"التحكم في الإشعارات وإرسال المشاركات معالجة وقواعد — مسؤولية الواجهة الخلفية، بينما العرض للأمامية والتخزين للقاعدة."},
+{q:"يُستخدم بروتوكول HTTP في تطبيقات الويب لـ:",o:["تشفير الأقراص الصلبة","تبادل الطلبات والاستجابات بين المتصفح والخادم","إدارة الملفات المحلية","الطباعة"],a:1,l:"medium",e:"HTTP هو بروتوكول نقل النص التشعبي المستخدم لتبادل الرسائل بين عميل وخادم على الويب."},
+{q:"ما المقصود بـ HTTPS؟",o:["HTTP أسرع من المعتاد","استخدام HTTP عبر اتصال آمن باستخدام TLS","خادم إضافي للتخزين","لغة برمجة للخوادم"],a:1,l:"medium",e:"HTTPS هو HTTP عبر اتصال محمي بـ TLS (أمان طبقة النقل)."},
+{q:"ماذا يوفر TLS لاتصال HTTPS؟",o:["زيادة سعة التخزين","حماية سرية الاتصال وسلامته ومصادقة الخادم","تسريع معالج الجهاز","حذف كلمات المرور"],a:1,l:"medium",e:"يساعد TLS على ألا يستطيع المتجسس قراءة المحتوى أو تعديله بسهولة أثناء النقل، مع مصادقة الخادم."},
+{q:"بأي بادئة يبدأ عنوان موقع يستخدم اتصالًا آمنًا ومشفرًا؟",o:["http://","ftp://","https://","file://"],a:2,l:"medium",e:"البادئة https:// في شريط العنوان مؤشر على استخدام اتصال HTTPS."},
+{q:"تُستخدم طريقة الطلب GET عادةً لـ:",o:["إرسال كلمة المرور للمعالجة","طلب بيانات أو مورد من الخادم","حذف مورد من الخادم","إغلاق المتصفح"],a:1,l:"medium",e:"GET لطلب البيانات: استرجاع صفحة ويب أو عرض نتائج بحث أو قائمة منتجات."},
+{q:"تُستخدم طريقة الطلب POST عادةً لـ:",o:["طلب البيانات فقط دون معالجة","عرض صفحة دون أي تغيير","إرسال البيانات إلى الخادم لمعالجتها مثل نموذج تسجيل الدخول","فتح المتصفح"],a:2,l:"medium",e:"POST لإرسال بيانات ليعالجها الخادم: معلومات تسجيل الدخول ومحتويات النماذج."},
+{q:"ما الطريقة الأنسب لاسترجاع قائمة منتجات من متجر إلكتروني للعرض فقط؟",o:["POST","DELETE","PUT","GET"],a:3,l:"medium",e:"الاسترجاع للعرض دون تغيير حالة هو الاستخدام المعتاد لـ GET."},
+{q:"ما الطريقة الأنسب عند إرسال بيانات نموذج تسجيل الدخول إلى الخادم؟",o:["GET","POST","HEAD","OPTIONS"],a:1,l:"medium",e:"بيانات تسجيل الدخول تُرسل للمعالجة — POST هو الأسلوب الأنسب."}
+];
+QUESTIONS.push(
+{q:"يدل رمز حالة HTTP 200 على أن الطلب:",o:["فشل تمامًا","المورد غير موجود","تمت معالجته بنجاح","حدث خطأ داخلي في الخادم"],a:2,l:"medium",e:"200 تعني نجاح معالجة الطلب."},
+{q:"يدل رمز حالة HTTP 404 على أن:",o:["تم تنفيذ الطلب بنجاح","المورد المطلوب غير موجود بهذا العنوان","الاتصال مشفر","حدث خطأ داخلي في الخادم"],a:1,l:"medium",e:"404 تعني أن المورد المطلوب غير موجود — كصفحة مفقودة."},
+{q:"يشير رمز حالة HTTP 500 إلى:",o:["نجاح المعالجة","المورد محذوف نهائيًا","خطأ داخلي في الخادم منعه من إكمال الطلب","الصفحة محمية بكلمة مرور"],a:2,l:"medium",e:"500 خطأ في جانب الخادم، ولا يحدد الرمز وحده السبب التفصيلي."},
+{q:"ما المقصود بواجهة برمجة التطبيقات (API)؟",o:["تقنية لتحميل الصور فقط","مجموعة قواعد واضحة تسمح لبرنامج بطلب بيانات أو وظائف من برنامج آخر","أسلوب طلب HTTP لحذف البيانات","لغة لتنسيق الصفحات"],a:1,l:"medium",e:"قد ترسل الواجهة الأمامية طلبات إلى خدمة خلفية عبر API وتستقبل البيانات منها."},
+{q:"ما المقصود بـ JSON؟",o:["قاعدة بيانات كاملة","صيغة نصية بسيطة وشائعة لتمثيل وتبادل البيانات المهيكلة","بروتوكول تشفير","متصفح ويب"],a:1,l:"medium",e:"JSON تستخدم كائنات ومصفوفات بسيطة وتدعمها كثير من لغات وأدوات البرمجة."},
+{q:"عندما يطلب تطبيق الطقس بياناته من خدمة على الخادم عبر API، تعود البيانات عادة بصيغة:",o:["BMP","MP3","JSON","DOCX"],a:2,l:"medium",e:"تضم بيانات JSON مثل اسم المدينة ودرجة الحرارة، فيقرأها التطبيق ويعرضها."},
+{q:"ما الترتيب الصحيح لدورة الطلب والاستجابة؟",o:["الخادم يعرض ← العميل يعالج ← الخادم يطلب","العميل يرسل طلب HTTP ← الخادم يستقبل ويعالج ← الخادم يرسل استجابة ← العميل يعرض النتيجة","العميل يعرض ← الخادم يطلب ← العميل يستجيب","قاعدة البيانات تطلب ← المتصفح يخزن"],a:1,l:"medium",e:"هذا هو نموذج الطلب والاستجابة الأساسي لتواصل كثير من تطبيقات الويب."},
+{q:"طبقًا لدرس طرق الاتصال، يقابل كل طلب HTTP:",o:["استجابتان دائمًا","استجابة واحدة مطابقة","لا توجد استجابة","طلب آخر من الخادم"],a:1,l:"medium",e:"تتضمن الطلبات طريقة طلب HTTP التي توضح نوع العملية المطلوبة، ويقابل كل طلب استجابة واحدة."},
+{q:"لماذا يجب أن تستخدم صفحة تسجيل الدخول HTTPS بدلًا من HTTP العادي؟",o:["لأنها أجمل شكلًا","لأنها تنقل بيانات حساسة مثل كلمة المرور يجب تأمينها بالتشفير","لأنها تزيد مساحة التخزين","لأنها تسرّع المعالج"],a:1,l:"medium",e:"البيانات الحساسة أثناء النقل تحتاج حماية TLS التي يوفرها HTTPS."},
+{q:"ما التقنية التي تحدد هيكل صفحة الويب وعناصرها كالعناوين والفقرات والصور والروابط؟",o:["CSS","JavaScript","HTML","SQL"],a:2,l:"medium",e:"HTML تحدد ما الذي يوجد في الصفحة — بنيتها ومحتواها."},
+{q:"ما التقنية التي تتحكم في الألوان والخطوط والتخطيط وحجم العناصر؟",o:["HTML","JavaScript","HTTP","CSS"],a:3,l:"medium",e:"CSS (Cascading Style Sheets) مسؤولة عن مظهر الصفحة وتنسيقها."},
+{q:"ما التقنية التي تضيف السلوك والتفاعلية مثل الاستجابة للضغط وتحديث النتائج؟",o:["JavaScript","CSS","HTML","FTP"],a:0,l:"medium",e:"JavaScript تستجيب للأحداث وتحدّث عناصر الصفحة وتصفّي المحتوى."},
+{q:"اختصار HTML هو:",o:["HyperText Making Language","HyperText Markup Language","HighText Machine Language","Hyperlink Text Mode Language"],a:1,l:"medium",e:"HTML = HyperText Markup Language — لغة ترميز النص التشعبي."},
+{q:"اختصار CSS هو:",o:["Computer Styled Sections","Cascading Style Sheets","Creative Style System","Coded Style Sheets"],a:1,l:"medium",e:"CSS = Cascading Style Sheets — أوراق الأنماط المتتالية."},
+{q:"ما المقصود بـ HTML الدلالية (Semantic HTML)؟",o:["استخدام الحاويات العامة فقط في كل الصفحة","استخدام عناصر توضّح وظيفة كل جزء من الصفحة","حذف كل العناوين من الصفحة","تنسيق الصفحة بالألوان فقط"],a:1,l:"medium",e:"اسم العنصر الدلالي يساعد على فهم دوره في الصفحة بدل الاعتماد على حاويات عامة فقط."},
+{q:"ما وظيفة العنصر الدلالي <code>&lt;nav&gt;</code>؟",o:["المحتوى الرئيسي للصفحة","تذييل الصفحة","روابط التنقل بين أجزاء الموقع","رأس الصفحة وشعارها"],a:2,l:"medium",e:"nav يحدد قسم روابط التنقل الرئيسية في الموقع."},
+{q:"ما العنصر الدلالي الصحيح للمحتوى الرئيسي للصفحة؟",o:["<code>&lt;footer&gt;</code>","<code>&lt;main&gt;</code>","<code>&lt;nav&gt;</code>","<code>&lt;header&gt;</code>"],a:1,l:"medium",e:"main هو العنصر الدلالي المخصص للمحتوى الأساسي للصفحة."},
+{q:"أين يوجد عنصر <code>&lt;footer&gt;</code> عادة، وماذا يمثل؟",o:["أعلى الصفحة — رأسها","منتصف المحتوى — مقالًا","أسفل الصفحة — تذييلها وبياناتها وروابطها","داخل زر البحث فقط"],a:2,l:"medium",e:"footer يمثل تذييل الصفحة ويكون غالبًا في الأسفل."},
+{q:"ما الذي قد يحتويه عنصر <code>&lt;header&gt;</code> عادة؟",o:["عنوان الموقع أو شعاره","قاعدة البيانات","كلمة مرور المستخدم","سجل الطلبات"],a:0,l:"medium",e:"header هو رأس الصفحة وقد يحتوي على عنوان الموقع أو شعاره."},
+{q:"ما وظيفة العناصر من <code>&lt;h1&gt;</code> إلى <code>&lt;h6&gt;</code>؟",o:["إدراج الصور","إنشاء الروابط","تنظيم العناوين حسب مستويات الأهمية","تغيير ألوان النص تلقائيًا"],a:2,l:"medium",e:"عناصر h1 إلى h6 عناوين بمستويات مختلفة، وh1 هو العنوان الرئيسي الأهم عادة."},
+{q:"كيف تساعد HTML الدلالية في إمكانية الوصول (Accessibility)؟",o:["بتسريع الإنترنت","بتوضيح بنية الصفحة لقارئات الشاشة لتفهم أجزاءها وتتنقل فيها","بتغيير ألوان الصفحة","بحذف المحتوى الزائد"],a:1,l:"medium",e:"العناصر الدلالية تجعل بنية المحتوى أوضح لقارئات الشاشة، مع ممارسات وصول أخرى عند الحاجة."},
+{q:"ما العبارة الأدق عن علاقة HTML الدلالية بتحسين محركات البحث (SEO)؟",o:["تضمن المركز الأول في النتائج","تمنع فهرسة الصفحة","قد تساعد محركات البحث على فهم تقسيم الصفحة لكنها لا تضمن ترتيبًا أعلى","ليس لها أي دور في فهم المحتوى"],a:2,l:"medium",e:"تنبيه امتحاني في الدرس: الدلالة الأوضح لا تعني ترتيبًا مضمونًا أعلى."},
+{q:"ما المقصود بالتصميم المتجاوب (Responsive Design)؟",o:["بناء موقع مختلف لكل جهاز","تكيف تخطيط الصفحة تلقائيًا مع أحجام الشاشات المختلفة","تصغير كل العناصر بنفس النسبة فقط","تصميم الصفحة للهاتف فقط"],a:1,l:"medium",e:"نفس الموقع، لكن طريقة عرض المحتوى وتنسيقه تتكيف مع Desktop وTablet وMobile."},
+{q:"ما المقصود بنهج Mobile-First؟",o:["إلغاء نسخة الكمبيوتر","البدء بتصميم الصفحة للشاشة الصغيرة أولًا ثم توسيع التخطيط تدريجيًا للشاشات الأكبر","تصميم تطبيق هاتف منفصل دائمًا","تكبير الخطوط فقط"],a:1,l:"medium",e:"Mobile-First اتجاه بداية التصميم من أصغر الشاشات، بينما Responsive هو التكيف نفسه مع مختلف الشاشات."},
+{q:"ما الوصف التقني الأدق لـ React كما ورد في الدرس؟",o:["قاعدة بيانات","مكتبة JavaScript لبناء واجهات المستخدم من مكونات قابلة لإعادة الاستخدام","بروتوكول اتصال آمن","متصفح ويب"],a:1,l:"medium",e:"React مكتبة — لا إطار عمل — تبني الواجهات من مكونات وتحدّثها عند تغير البيانات."}
+);
+QUESTIONS.push(
+{q:"متجر إلكتروني: ضغط العميل «إتمام الشراء». ما التسلسل الصحيح لما يحدث؟",o:["الأمامية تحفظ الطلب نهائيًا دون تحقق","الأمامية ترسل الطلب ← الخلفية تتحقق من المخزون وتعالج ← قاعدة البيانات تحفظ الطلب ← الأمامية تعرض التأكيد","قاعدة البيانات تعرض شاشة التأكيد مباشرة","المتصفح يخصم المخزون بنفسه"],a:1,l:"hard",e:"العرض والإرسال من الأمامية، والتحقق والمعالجة من الخلفية، والحفظ الدائم في قاعدة البيانات."},
+{q:"لماذا لا يكفي «العرض وحده» في منصة فيديو رغم أن المستخدم يرى الفيديوهات على الشاشة؟",o:["لأن الشاشة تحتاج ألوانًا أكثر","لأن المنصة تحتاج أيضًا منطق معالجة في الخلفية وبيانات محفوظة كسجل المشاهدات والمستخدمين","لأن HTML لا تعرض فيديو أبدًا","لأن المتصفح يرفض التشغيل"],a:1,l:"hard",e:"الدرس يؤكد: العرض وحده لا يكفي؛ يلزم منطق للمعالجة وبيانات محفوظة."},
+{q:"في تطبيق الطقس، ما السلسلة الكاملة الصحيحة لعرض درجة حرارة مدينة؟",o:["المستخدم يكتب المدينة ← التطبيق يرسل طلبًا عبر API ← خدمة الخادم تعيد JSON فيه المدينة والحرارة ← التطبيق يقرأه ويعرضه","قاعدة البيانات ترسل SMS للمستخدم","المتصفح يخترع درجة الحرارة محليًا","CSS تجلب بيانات الطقس"],a:0,l:"hard",e:"هذا هو مثال الدرس الواقعي: Client ← API Request ← Server ← JSON Response."},
+{q:"تطبيق مدرسة: تسجيل دخول الطلبة، عرض الجدول الدراسي، تحميل ملف PDF للجدول. ما التوزيع الصحيح للطرق؟",o:["الكل GET","تسجيل الدخول POST، وعرض الجدول GET، وتحميل الـ PDF بـ GET","تسجيل الدخول GET، والباقي POST","الكل POST"],a:1,l:"hard",e:"الدخول إرسال بيانات للمعالجة (POST)، بينما العرض والتحميل استرجاع موارد (GET) — من السؤال التطبيقي في الدرس."},
+{q:"أي تركيبة بين رمز الحالة ومعناه غير صحيحة؟",o:["200 — تمت معالجة الطلب بنجاح","404 — المورد المطلوب غير موجود","500 — تمت معالجة الطلب بنجاح","500 — حدثت مشكلة في جانب الخادم"],a:2,l:"hard",e:"500 تعني خطأ داخليًا في الخادم، فلا يمكن أن تعني نجاح المعالجة في الوقت نفسه."},
+{q:"ظهرت للمستخدم رسالة «الصفحة غير موجودة». ما رمز الحالة الأرجح، ولماذا لا يكون 500؟",o:["200 — لأن الصفحة ظهرت","404 — لأن المورد غير موجود بهذا العنوان، بينما 500 تعني عطلًا في معالجة الخادم نفسه","500 — لأن أي رسالة خطأ تعني 500","300 — لأنه رمز الصفحات المفقودة"],a:1,l:"hard",e:"نوع المشكلة يحدد الرمز: غياب المورد 404، وفشل المعالجة الداخلية 500."},
+{q:"ما الفرق الجوهري بين تحميل البيانات يدويًا والحصول عليها عبر API؟",o:["لا فرق إطلاقًا","API يسمح بالاستعلام عن البيانات وتحديثها وتكاملها آليًا وفق قواعد واضحة بدل العمل اليدوي","API يعني حذف كل البيانات","التحميل اليدوي أسرع دائمًا وأدق"],a:1,l:"hard",e:"قيمة API هي الأتمتة والتكامل البرمجي المنظم بين البرامج."},
+{q:"لماذا يُعد إرسال كلمة المرور بطريقة GET اختيارًا غير مناسب مقارنة بـ POST؟",o:["لأن GET لا تصل إلى الخادم أبدًا","لأن GET مخصصة عادة لطلب البيانات لا لإرسال بيانات حساسة للمعالجة، وPOST هي الأسلوب المعتاد لبيانات نماذج الدخول","لأن POST تشفّر الجهاز نفسه","لأن GET تحذف كلمة المرور"],a:1,l:"hard",e:"الاستخدام المعتاد في الدرس: GET للطلب والاسترجاع، وPOST لإرسال البيانات — وبيانات الدخول تُرسل للمعالجة."},
+{q:"أي وصف أدق لنموذج الاتصال في تطبيقات الويب كما عرضه الدرس؟",o:["خادم واحد يخدم عميلًا واحدًا فقط طوال الوقت","عدة عملاء يرسلون طلبات إلى خدمة على الخادم، والبروتوكول يحدد قواعد تبادل الرسائل","العملاء يتواصلون فيما بينهم دون خادم دائمًا","قاعدة البيانات ترسل الطلبات للمتصفحات"],a:1,l:"hard",e:"النموذج المبسط في الدرس: عملاء متعددون، خادم يستقبل ويعالج ويرد، وبروتوكول ينظم التبادل."},
+{q:"ما الفرق الصحيح بين Accessibility وSEO في سياق HTML الدلالية؟",o:["هما نفس المفهوم تمامًا","Accessibility تخص فهم قارئات الشاشة لبنية الصفحة وتنقل المستخدمين فيها، وSEO يخص فهم محركات البحث لتقسيم الصفحة ومعنى أجزائها","SEO يخص قارئات الشاشة، وAccessibility يخص ترتيب النتائج","كلاهما يضمن المركز الأول في البحث"],a:1,l:"hard",e:"فائدتان مختلفتان للدلالة: وصول بشري عبر أدوات مساعدة، وفهم آلي عبر محركات البحث — دون ضمان ترتيب."},
+{q:"في موقع مكتبة، أثناء كتابة المستخدم حرفًا في صندوق البحث تتحدث النتائج فورًا دون إعادة تحميل. ما التقنية المسؤولة مباشرة؟",o:["CSS","HTML الدلالية","JavaScript","قاعدة البيانات وحدها"],a:2,l:"hard",e:"التحديث اللحظي والاستجابة للكتابة سلوك وتفاعل — مسؤولية JavaScript (تصفية النتائج وتحديثها أثناء الكتابة)."},
+{q:"غيّر المصمم لون كل عناوين الموقع وحجمها من مكان واحد دون لمس محتوى الصفحات. ما الذي يثبته ذلك؟",o:["أن HTML تتحكم في الألوان","أن CSS تفصل المظهر عن المحتوى، فتغيير التصميم لا يتطلب تغيير محتوى الصفحة","أن JavaScript غير ضرورية أبدًا","أن الموقع أصبح متجاوبًا تلقائيًا"],a:1,l:"hard",e:"من درس الواجهة: تغيير التصميم عبر CSS لا يتطلب تغيير محتوى الصفحة المبني بـ HTML."},
+{q:"ما العلاقة الصحيحة بين Next.js وReact؟",o:["React إطار مبني على Next.js","Next.js إطار عمل مبني على React ويوفر التوجيه وطرقًا للعمل على الخادم والعميل","هما بروتوكولا اتصال","Next.js بديل لقاعدة البيانات"],a:1,l:"hard",e:"Next.js مبني على React؛ وReact نفسها مكتبة لبناء الواجهات من مكونات."},
+{q:"أي عبارة تصف Vue كما ورد في الدرس بدقة؟",o:["قاعدة بيانات علائقية","إطار عمل ببنية بسيطة يمكن أن تبدأ منه تطوير تطبيقات الويب تدريجيًا","مكتبة تنسيق فقط","بروتوكول نقل آمن"],a:1,l:"hard",e:"Vue إطار عمل يمكن تبنّيه تدريجيًا في تطوير تطبيقات الويب."},
+{q:"طالب يقول: «التصميم المتجاوب يعني أن محتوى الموقع على الهاتف يجب أن يكون مختلفًا تمامًا عن محتوى الكمبيوتر». ما التقييم الصحيح؟",o:["صحيح تمامًا","غير دقيق: المحتوى لا يحتاج أن يكون مختلفًا؛ الذي يتغير غالبًا هو طريقة عرضه وتنسيقه ليلائم الشاشة","صحيح إذا كان الموقع كبيرًا فقط","غير دقيق لأن الهاتف لا يعرض مواقع"],a:1,l:"hard",e:"التصميم المتجاوب يهتم بترتيب الصفحة وعرضها لكل شاشة، وليس فقط بتصغير العناصر أو تغيير المحتوى."},
+{q:"ما الخطأ في قول: «Mobile-First يعني بناء موقع للهاتف فقط وإهمال الشاشات الكبيرة»؟",o:["لا يوجد خطأ","Mobile-First يعني البدء من أصغر شاشة ثم توسيع التخطيط تدريجيًا للشاشات الأكبر، لا إلغاءها","Mobile-First يعني حذف الصور","Mobile-First بروتوكول اتصال"],a:1,l:"hard",e:"«أولًا» تصف نقطة البداية وترتيب التصميم، لا الجمهور الوحيد للموقع."},
+{q:"صفحة مكتبة فيها <code>&lt;header&gt;</code> بداخله روابط أقسام الموقع الرئيسية مجمعة في <code>&lt;nav&gt;</code>. ما التحليل الصحيح؟",o:["خطأ: nav لا توضع إلا في footer","بنية دلالية سليمة: header لرأس الصفحة، وnav بداخله أو مستقلًا لتجميع روابط التنقل","يجب استبدالهما بـ main","وجودهما يضمن المركز الأول في البحث"],a:1,l:"hard",e:"العناصر الدلالية تصف وظيفة كل جزء، وتجميع روابط التنقل داخل nav داخل رأس الصفحة استخدام معتاد وسليم."},
+{q:"صحّح العبارة: «CSS تضيف السلوك والتفاعل إلى صفحة الويب».",o:["العبارة صحيحة كما هي","التصحيح: JavaScript تضيف السلوك والتفاعل، أما CSS فتحدد المظهر والألوان والتخطيط","التصحيح: HTML تضيف السلوك والتفاعل","التصحيح: قاعدة البيانات تضيف التفاعل"],a:1,l:"hard",e:"توزيع المسؤوليات: HTML بنية، CSS مظهر، JavaScript سلوك."},
+{q:"أي مما يلي ليس من فوائد HTTPS؟",o:["حماية سرية الاتصال أثناء النقل","مصادقة الخادم عبر TLS","تسريع معالج جهاز المستخدم وزيادة سعة تخزينه","منع المتجسس من قراءة المحتوى بسهولة"],a:2,l:"hard",e:"تنبيه الدرس: HTTPS لا يسرّع المعالج ولا يزيد التخزين؛ فائدته تأمين الاتصال."},
+{q:"كيف تصل الواجهة الخلفية إلى المعلومات المخزنة عند معالجة طلب؟",o:["تقرأ شاشة المستخدم مباشرة","تتصل بقاعدة البيانات للحصول على المعلومات مع التحكم في الوصول إلى البيانات","تطلب من CSS جلبها","تحفظ كل شيء في المتصفح"],a:1,l:"hard",e:"من مهام الخلفية: استقبال الطلبات، تنفيذ القواعد، والاتصال بقاعدة البيانات، والتحكم في الوصول للبيانات."}
+);
+QUESTIONS.push(
+{q:"سيناريو مركّب: طالب يفتح موقع مكتبة TechGen من هاتفه، يكتب اسم كتاب فتتحدث النتائج أثناء الكتابة، والصفحة منظمة بـ header/nav/main/footer وقائمة الكتب معروضة بعمود واحد يناسب الهاتف، والموقع مبني بمكونات قابلة لإعادة الاستخدام. ما التحليل الكامل الصحيح؟",o:["البحث HTML، والتحديث اللحظي CSS، والتنظيم الدلالي JavaScript، والعمود الواحد خطأ تصميم","البحث يُبنى بـ HTML، والتحديث أثناء الكتابة JavaScript، والتنظيم header/nav/main/footer دلالي، والعمود الواحد تصميم متجاوب، والمكونات المعاد استخدامها من أدوات/أطر التطوير","كل ما حدث مسؤولية قاعدة البيانات وحدها","العمود الواحد يعني أن الموقع Mobile-First حتمًا حتى لو لم يبدأ تصميمه من الهاتف"],a:1,l:"extreme",e:"الربط الكامل: HTML للبنية، JavaScript للتصفية والتحديث اللحظي، Semantic HTML للتنظيم، Responsive لطريقة العرض على الهاتف، والمكونات القابلة لإعادة الاستخدام لتسريع التطوير. أما Mobile-First فحكم على نقطة بداية التصميم لا على شكل النتيجة فقط."},
+{q:"ادّعى طالب: (1) HTML الدلالية تضمن المركز الأول في البحث، (2) HTTPS يسرّع معالج الجهاز، (3) GET هي الأنسب لإرسال كلمة المرور للمعالجة، (4) CSS تضيف السلوك والتفاعل. كم ادعاءً صحيحًا؟",o:["أربعة","ثلاثة","واحد","صفر — الأربعة خاطئة"],a:3,l:"extreme",e:"الدلالة تساعد الفهم دون ضمان ترتيب، وHTTPS للأمان لا للسرعة، وPOST لإرسال بيانات الدخول، وJavaScript للسلوك. أربعة أخطاء شائعة جمعتها الدروس وحذّرت منها صراحة."},
+{q:"أرسل متجر طلب <code>GET /products</code> لعرض قائمة المنتجات فعادت استجابة 500. أين يقع الخلل الأرجح وما الذي تستبعده؟",o:["الخلل في المتصفح لأنه أرسل GET","الخلل داخلي في الخادم أثناء المعالجة؛ ونستبعد 404 لأن المشكلة ليست غياب المورد بل فشل إكمال الطلب","المنتجات غير موجودة حتمًا","الخلل أن GET كان يجب أن تكون DELETE"],a:1,l:"extreme",e:"500 تعني أن شيئًا في جانب الخادم منعه من إكمال الطلب، ولا يحدد الرمز السبب التفصيلي. لو كان المورد غائبًا لكان الرمز 404، وطريقة GET صحيحة أصلًا لاسترجاع قائمة للعرض."},
+{q:"في نفس المتجر: رابط صفحة منتج قديم محذوف من العناوين أعاد 404، بينما تعطلت بوابة الدفع فأعاد إرسال الطلب 500. ما الاستنتاج الأدق؟",o:["الرمزان مترادفان ويمكن تبادلهما","404 تشخّص مشكلة في المورد المطلوب نفسه (غير موجود)، و500 تشخّص مشكلة في معالجة الخادم — التشخيصان مختلفان حتى لو ظهرا في نفس الموقع","404 أخطر دائمًا من 500","500 تعني أن صفحة الدفع غير موجودة"],a:1,l:"extreme",e:"رمز الحالة أداة تشخيص: مكانه يحدد أين تبحث عن المشكلة — في العنوان/المورد أم في منطق الخادم. الخلط بينهما من الأخطاء التي نبّهت لها دروس الاتصال."},
+{q:"ماذا ينكسر تحديدًا إذا قرر فريق تطبيق الطقس الاستغناء عن JSON والاكتفاء بإرسال نص حر غير منظم من الخادم؟",o:["لن ينكسر شيء","ينكسر تبادل البيانات المهيكلة: لن يستطيع التطبيق قراءة حقول كاسم المدينة ودرجة الحرارة بثبات من كائنات ومصفوفات منظمة","يتوقف TLS عن العمل","تصبح الصفحة غير متجاوبة"],a:1,l:"extreme",e:"قيمة JSON أنها صيغة نصية منظمة لتمثيل البيانات المهيكلة تدعمها لغات وأدوات كثيرة؛ النص الحر لا يمنح التطبيق حقولًا ثابتة يقرأها ويعرضها بموثوقية."},
+{q:"صمّم سلسلة إتمام شراء آمنة كاملة: ما الترتيب الصحيح الوحيد؟",o:["الواجهة تعرض وتُرسل عبر HTTP عادي ← قاعدة البيانات تتحقق من المخزون ← المتصفح يحفظ الطلب","الواجهة الأمامية تعرض وترسل النموذج عبر HTTPS بـ POST ← الخلفية تتحقق من المخزون وتطبق قواعد الشراء ← قاعدة البيانات تحفظ الطلب ← الأمامية تعرض التأكيد","قاعدة البيانات ترسل POST ← الواجهة تحفظ ← الخلفية تعرض","الأمامية تحفظ الطلب وتتحقق بنفسها دون خادم"],a:1,l:"extreme",e:"سلسلة تربط الدروس الثلاثة: بيانات حساسة ومدفوعات تستلزم HTTPS، وإرسال بيانات للمعالجة يستلزم POST، والتحقق والقواعد للخلفية، والحفظ الدائم للقاعدة، والعرض للأمامية."},
+{q:"لماذا يجعل فصل المسؤوليات إلى ثلاث طبقات فهمَ التطبيق وتشخيص أعطاله أسهل؟",o:["لأنه يضيف طبقات شكلية فقط","لأن تحديد مسؤولية كل طبقة (عرض/معالجة/تخزين) يجعل فهم دور كل جزء وتحديد موضع الخلل أسرع","لأنه يلغي الحاجة للاختبار","لأنه يحوّل التطبيق إلى ثلاثة تطبيقات منفصلة"],a:1,l:"extreme",e:"هدف درس البنية نفسه: توزيع المسؤوليات بوضوح. عند أي عطل تسأل: هل هو عرض؟ معالجة؟ تخزين؟ — فتضيق دائرة البحث فورًا."},
+{q:"تطبيق متجر يعرض المنتجات ويبحث فيها بنجاح، لكن أي عملية شراء تختفي بمجرد إغلاق التطبيق ولا يمكن الرجوع لسجلها. ما التشخيص الأدق؟",o:["غياب الواجهة الأمامية","غياب أو قصور طبقة تخزين البيانات: لا حفظ دائم للطلبات يمكن استرجاعه عند الحاجة","غياب CSS","زيادة عدد العملاء"],a:1,l:"extreme",e:"العرض والبحث يعملان (أمامية وخلفية)، لكن بقاء المعلومات واسترجاعها وظيفة قاعدة البيانات. غياب التخزين الدائم هو ما يفسّر اختفاء السجلات."},
+{q:"موقع جميل الشكل وبياناته محفوظة، لكن الضغط على زر «ابحث الآن» لا يحدث أي استجابة أو تحديث. أين تبحث أولًا؟",o:["في قاعدة البيانات فقط","في طبقة السلوك والتفاعل (JavaScript) ومعالجة الطلب في الخلفية، لا في طبقة المظهر","في ألوان CSS","في عناصر h1 إلى h6"],a:1,l:"extreme",e:"المظهر موجود (CSS) والبيانات موجودة، والمنكسر هو الاستجابة للضغط وتحديث النتائج — سلوك JavaScript من جهة العميل، وما يتصل به من معالجة خلفية."},
+{q:"اكتشف الخطوة المعكوسة في هذه الرحلة: (1) المستخدم يدخل كلمة البحث في الأمامية، (2) قاعدة البيانات تجهّز الاستجابة، (3) الأمامية ترسل الطلب للخلفية، (4) الخلفية تطلب البيانات من قاعدة البيانات، (5) القاعدة تعيد المعلومات، (6) الأمامية تعرض النتائج.",o:["الخطوة 1","الخطوة 2: لا تجهّز قاعدة البيانات الاستجابة في هذا الموضع؛ فالخلفية هي من تجهّز الاستجابة بعد إرجاع القاعدة للمعلومات، كما أن ترتيبها قبل إرسال الطلب أصلًا مستحيل","الخطوة 5","لا توجد خطوة معكوسة"],a:1,l:"extreme",e:"في النموذج الصحيح: الخلفية تطلب، القاعدة تسترجع وتعيد المعلومات، الخلفية تجهّز الاستجابة، الأمامية تعرض. نسبة «تجهيز الاستجابة» للقاعدة تخلط بين التخزين والمعالجة."},
+{q:"مستخدم كفيف يتنقل بقارئ شاشة في صفحة بُنيت كلها بحاويات عامة بلا أي عناصر دلالية، فيضيع بين أقسامها. ما الإصلاح الجذري ولماذا ينجح؟",o:["تكبير الخطوط فقط","إعادة بناء البنية بعناصر دلالية (header/nav/main/footer) لأن أسماءها توضّح بنية الصفحة لقارئات الشاشة فتتحسن إمكانية الوصول والتنقل","إضافة المزيد من الألوان","حذف روابط التنقل"],a:1,l:"extreme",e:"مشكلة المستخدم ليست بصرية الشكل بل فهم البنية. الدلالة تجعل أقسام الصفحة معلنة برمجيًا للأدوات المساعدة — وهذا هو جوهر فائدة Accessibility في الدرس."},
+{q:"موقع يبدو ممتازًا على الكمبيوتر لكنه ينكسر على الهاتف: أعمدة مزدحمة ونص يخرج عن الشاشة. ما الغائب تحديدًا، وما الحكم على Mobile-First هنا؟",o:["الغائب HTTPS","الغائب التصميم المتجاوب الذي يكيّف التخطيط مع الشاشة؛ ولا يمكن الحكم أنه لم يُبنَ بـ Mobile-First من النتيجة وحدها لأن Mobile-First يصف بداية التصميم لا النتيجة","الغائب JSON","الغائب قاعدة البيانات"],a:1,l:"extreme",e:"تكيف التخطيط مع أحجام الشاشات هو تعريف Responsive Design. أما Mobile-First فقرار منهجي عند بدء التصميم، فلا يُستنتج غيابه من مجرد وجود مشكلة تجاوب."},
+{q:"فريق يبني زر «بحث» بنفس الشكل والسلوك في 20 صفحة، ويعيد كتابته من الصفر كل مرة. ما الحل الذي تشير إليه الدروس وما مكسبه المزدوج؟",o:["نسخ الكود يدويًا أسرع دائمًا","استخدام مكوّنات قابلة لإعادة الاستخدام من إطار عمل/مكتبة: مكسبه كفاءة وسرعة تطوير مع اتساق الشكل والسلوك في كل الصفحات","حذف الزر من 19 صفحة","تحويل الزر إلى قاعدة بيانات"],a:1,l:"extreme",e:"أطر العمل والمكتبات توفر بنية ومكونات مسبقة قابلة لإعادة الاستخدام — كـ React التي تبني الواجهات من مكونات — فتقل إعادة التنفيذ ويرتفع الاتساق."},
+{q:"تعطّلت خدمة الـ API في تطبيق طقس: الصفحة تفتح بشكلها الكامل لكن درجة الحرارة لا تظهر أبدًا. ما التحليل الصحيح؟",o:["الواجهة الأمامية محذوفة","البنية والعرض سليمان، لكن قناة تبادل البيانات مع الخادم منكسرة: بلا طلب/استجابة عبر API لا تصل بيانات JSON ليعرضها التطبيق","CSS حذفت درجة الحرارة","المستخدم يحتاج متصفحًا آخر حتمًا"],a:1,l:"extreme",e:"فصل الطبقات يتيح هذا التشخيص الدقيق: العرض يعمل، والبيانات الحية تأتي عبر API من خدمة الخادم بصيغة JSON — فإذا انكسرت القناة بقيت الواجهة فارغة المحتوى الحي."},
+{q:"أي جملة تفصل بدقة بين Responsive Design وMobile-First دون خلط؟",o:["هما اسمان لنفس الشيء","Responsive صفة للنتيجة: التخطيط يتكيف مع مختلف الشاشات؛ وMobile-First منهج للبداية: نصمم من أصغر شاشة ثم نوسّع تدريجيًا","Mobile-First صفة للنتيجة وResponsive منهج للبداية","Responsive للهاتف فقط وMobile-First للكمبيوتر فقط"],a:1,l:"extreme",e:"الخلط بين «ماذا يفعل التصميم» و«من أين نبدأ تصميمه» هو الفخ الأساسي في هذا المحور، والدرس فرّق بينهما صراحة."}
+);
+QUESTIONS.push(
+{q:"حلّل هذا الهيكل: <code>&lt;header&gt;</code> فيه عنوان المكتبة، ثم <code>&lt;nav&gt;</code> فيه «الكتب | تواصل»، ثم <code>&lt;main&gt;</code> فيه «الكتب المتاحة» وفقرة اختيار، ثم <code>&lt;footer&gt;</code> فيه حقوق TechGen. ما الحكم الشامل؟",o:["هيكل عشوائي لا معنى له","هيكل دلالي نموذجي: رأس للعنوان، تنقّل للروابط، محتوى رئيسي للكتب، تذييل للحقوق — يفيد قارئات الشاشة وفهم محركات البحث دون أن يضمن ترتيبًا أعلى","هيكل يضمن المركز الأول في جوجل","يجب وضع الكتب داخل footer"],a:1,l:"extreme",e:"هذا هو التطبيق العملي في درس الواجهة حرفيًا. قيمة الهيكل في وضوح وظيفة كل جزء للأدوات المساعدة ومحركات البحث — والتحذير الدائم: وضوح الفهم لا يساوي ضمان الترتيب."},
+{q:"صفحة منتج واحدة فيها: عرض تفاصيل المنتج، ونموذج إضافة تقييم جديد. ما الزوج الصحيح من الطرق للإجراءين بالترتيب؟",o:["POST للعرض وGET للتقييم","GET لعرض التفاصيل (استرجاع مورد) وPOST لإضافة التقييم (إرسال بيانات للمعالجة)","GET للإجراءين لأن الصفحة واحدة","DELETE للعرض وPUT للتقييم"],a:1,l:"extreme",e:"الطريقة تُختار بحسب طبيعة الإجراء لا بحسب الصفحة: الاسترجاع للعرض GET، والإرسال للمعالجة POST — وقد يجتمع الاثنان في صفحة واحدة."},
+{q:"طلب بحث أعاد 200 لكن قائمة النتائج في JSON كانت فارغة تمامًا. ما الاستنتاج الصحيح الوحيد؟",o:["حدث خطأ 404 خفي","الطلب تمت معالجته بنجاح (200) لكن لا توجد بيانات مطابقة — النجاح التقني للطلب شيء ووجود نتائج شيء آخر","الخادم معطّل (500)","يجب إعادة الطلب بـ DELETE"],a:1,l:"extreme",e:"200 تحكم على معالجة الطلب لا على محتوى البيانات. الخلط بين «نجح الطلب» و«وجدنا ما تبحث عنه» خطأ استنتاجي شائع تكشفه رموز الحالة وJSON معًا."},
+{q:"سأل طالب: لماذا لا نكتب مظهر الصفحة كله داخل JavaScript ونستغني عن CSS ما دامت JavaScript تستطيع تحديث العناصر؟ ما الرد المستند للدروس؟",o:["لأن JavaScript لا تستطيع لمس العناصر أبدًا","لأن توزيع المسؤوليات يجعل CSS متخصصة في المظهر فتُغيَّر الألوان والتخطيط من مكان واحد دون لمس المحتوى أو السلوك، بينما تتفرغ JavaScript للسلوك والتفاعل","لأن CSS أقدم زمنيًا فقط","لأن المتصفح يمنع ذلك تقنيًا دائمًا"],a:1,l:"extreme",e:"الفصل بين Structure وStyle وBehavior ليس ترفًا: كل تقنية متخصصة، وتغيير التصميم عبر CSS لا يتطلب تغيير المحتوى — خلط الطبقات يدمّر هذه الميزة."},
+{q:"ما الحزمة الكاملة والدقيقة لما يقدمه TLS داخل HTTPS كما وردت في درس الاتصال؟",o:["سرعة أعلى وتخزين أكبر","حماية سرية الاتصال وسلامته ومصادقة الخادم، بحيث لا يقرأ المتجسس المحتوى أو يعدّله بسهولة أثناء النقل","تشفير قاعدة البيانات على القرص","إخفاء الموقع عن محركات البحث"],a:1,l:"extreme",e:"ثلاث فوائد محددة في الدرس: السرية، والسلامة من التعديل أثناء النقل، ومصادقة الخادم. أي إضافة كالسرعة أو التخزين ادعاء مرفوض بنص الدرس."},
+{q:"في منصة فيديو، اختار المستخدم فيديو مقترحًا فازداد عدد مشاهداته المعروض فورًا وحُفظت المشاهدة في سجله. وزّع ما حدث على الطبقات توزيعًا كاملًا.",o:["الأمامية نفذت كل شيء","الأمامية عرضت شاشة التشغيل واستقبلت التفاعل، والخلفية اختارت الفيديو المطلوب وحدّدت/حدّثت عدد المشاهدات، وقاعدة البيانات خزّنت بيانات الفيديو وسجل المشاهدة","قاعدة البيانات عرضت الفيديو وحدّثت العدد على الشاشة","الخلفية خزّنت سجل المشاهدة نهائيًا دون قاعدة"],a:1,l:"extreme",e:"مثال الدرس الأول: Display للأمامية، واختيار الفيديو وتحديد عدد المشاهدات معالجة خلفية، وبيانات الفيديوهات والمستخدمين وسجل المشاهدة تخزين في القاعدة."},
+{q:"في شبكة تواصل: كتب مستخدم منشورًا جديدًا فظهر لمتابعيه. ما التوزيع الصحيح بين الطبقات؟",o:["الأمامية: شاشات النشر والخط الزمني واستقبال الإدخال؛ الخلفية: تحديد الجمهور المستهدف والتحكم في الإشعارات وإرسال المشاركات؛ القاعدة: تخزين المنشورات وعلاقات المتابعة","القاعدة: كتابة المنشور؛ الأمامية: تخزين العلاقات؛ الخلفية: عرض الخط الزمني","الأمامية وحدها تنشر وتحفظ وتُشعر","الخلفية تعرض الخط الزمني والقاعدة ترسل الإشعارات"],a:0,l:"extreme",e:"مثال الدرس الثاني بعناصره الثلاثة لكل طبقة. لاحظ أن «الإشعارات» و«إرسال المشاركات» معالجة خلفية، بينما «علاقات المتابعة» بيانات محفوظة في القاعدة."},
+{q:"طالب في تطبيق المدرسة استخدم GET لإرسال كلمة مرور الدخول، وفتح صفحة الدخول عبر http:// العادي. كم خطأً ارتكب وما تصحيحهما معًا؟",o:["خطأ واحد: البروتوكول فقط","خطآن مترابطان: الصواب POST لإرسال بيانات الدخول للمعالجة، وHTTPS لحماية البيانات الحساسة أثناء النقل بـ TLS","لا أخطاء لأن الصفحة فتحت","خطآن: الصواب DELETE وFTP"],a:1,l:"extreme",e:"بيانات الدخول تُرسل للمعالجة (POST) وهي حساسة فتستلزم اتصالًا آمنًا (HTTPS). الجمع بين الطريقة والبروتوكول الصحيحين هو خلاصة درس الاتصال التطبيقية."},
+{q:"أراد مالك موقع تغيير ألوان وهوية موقعه البصرية بالكامل مع بقاء كل المحتوى وكل التفاعلات كما هي تمامًا. ما أصغر تدخل صحيح وما الذي يثبته؟",o:["إعادة كتابة HTML من جديد","تعديل CSS فقط — ويثبت أن المظهر طبقة مستقلة عن البنية (HTML) والسلوك (JavaScript) فلا يتطلب تغيير التصميم تغيير المحتوى","إعادة بناء قاعدة البيانات","حذف JavaScript مؤقتًا"],a:1,l:"extreme",e:"هذا هو البرهان العملي على فصل المسؤوليات في الواجهة الأمامية: Style مستقل عن Structure وBehavior."},
+{q:"بنى فريق موقعًا بـ Next.js. سألهم مديرهم: «هل نستخدم React إذن؟» ما الإجابة الدقيقة؟",o:["لا، Next.js بديل مستقل تمامًا عن React","نعم بالضرورة: Next.js إطار عمل مبني على React ويضيف التوجيه وطرق العمل على الخادم والعميل فوق مكتبة React","نعم، لكن React هنا قاعدة بيانات","React وNext.js بروتوكولان"],a:1,l:"extreme",e:"علاقة «مبني على» تعني التضمّن: اختيار Next.js اختيار لReact ضمنًا مع قدرات إضافية — ومن هنا أهمية وصف React بدقة كمكتبة لا إطار."},
+{q:"رتّب رحلة البحث الكاملة في ست خطوات كما وردت في درس البنية: (أ) الخلفية تطلب البيانات من القاعدة (ب) الأمامية تعرض النتائج (ج) المستخدم يدخل كلمة البحث في الأمامية (د) القاعدة تعيد المعلومات للخلفية (هـ) الأمامية ترسل الطلب للخلفية (و) الخلفية تجهّز الاستجابة.",o:["ج ← أ ← هـ ← د ← و ← ب","ج ← هـ ← أ ← د ← و ← ب","هـ ← ج ← أ ← و ← د ← ب","ج ← هـ ← د ← أ ← ب ← و"],a:1,l:"extreme",e:"التسلسل النصي في الدرس: إدخال، إرسال، طلب من القاعدة، إرجاع المعلومات، تجهيز الاستجابة، عرض. أي تقديم لخطوة «الإرجاع» على «الطلب» أو لـ«التجهيز» على «الإرجاع» يكسر سببية الرحلة."},
+{q:"صفحة واحدة أظهرت لزائرين مختلفين نتيجتين: الأول كتب عنوانًا قديمًا فظهرت «غير موجودة»، والثاني فتح صفحة سليمة أثناء عطل مفاجئ فظهر خطأ عام. ما التفسير الذي يجمع الحالتين؟",o:["كلاهما 500 لأن كليهما خطأ","الأول 404 لأن مورده غير موجود، والثاني 500 لأن الخادم عجز عن إكمال طلب صحيح العنوان — نوع المشكلة لا شكل الرسالة هو ما يحدد الرمز","كلاهما 200 لأن المتصفح عرض شيئًا","الأول 500 والثاني 404"],a:1,l:"extreme",e:"العنوان الصحيح مع عطل معالجة = 500، والعنوان الغائب مع خادم سليم = 404. الرمز يشخّص موضع الخلل في سلسلة الطلب والاستجابة."},
+{q:"السيناريو الشامل الأخير: مكتبة على الهاتف — بنية دلالية، بحث فوري، تخطيط متجاوب، إتمام شراء آمن يُحفظ في السجل. أي وصف يجمع كل الطبقات والتقنيات دون خطأ واحد؟",o:["HTML للبنية الدلالية header/nav/main/footer، CSS للمظهر والتخطيط المتجاوب، JavaScript للبحث الفوري، الشراء بـ POST عبر HTTPS تعالجه الخلفية بعد التحقق من المخزون ويُحفظ في قاعدة البيانات","CSS للبنية، HTML للألوان، الشراء بـ GET عبر HTTP تحفظه الأمامية في المتصفح","JavaScript للتخزين الدائم، والقاعدة للعرض، والشراء بـ DELETE عبر FTP","البحث الفوري CSS، والتجاوب JavaScript، والحفظ في nav"],a:0,l:"extreme",e:"إجابة تجمع الدروس الثلاثة: بنية ومظهر وسلوك في الأمامية بطبقاتها، اتصال آمن وطريقة صحيحة في النقل، معالجة وتحقق في الخلفية، وحفظ دائم في القاعدة."},
+{q:"أربع عبارات، واحدة فقط صحيحة بدقة كاملة: أيها هي؟",o:["HTML الدلالية تضمن ترتيبًا أعلى في نتائج البحث","React إطار عمل لبناء قواعد البيانات","HTTPS هو HTTP عبر اتصال آمن بـ TLS يساعد على حماية سرية الاتصال وسلامته ومصادقة الخادم","GET تُستخدم عادة لإرسال بيانات النماذج للمعالجة وPOST لطلب البيانات"],a:2,l:"extreme",e:"الأولى تسقط بكلمة «تضمن»، والثانية تقلب وصف React (مكتبة واجهات)، والرابعة تعكس GET وPOST. الثالثة هي صياغة الدرس الحرفية لتعريف HTTPS ودور TLS."}
+);
+QUESTIONS.push(
+{q:"موقف أخير مركّب: أطلق فريق نسخة هاتف من متجره فجأة فانهار التخطيط، وفي نفس اليوم فشل تسجيل دخول بعض العملاء بخطأ 500 رغم صحة عناوين الصفحات، واشتكى داعم فني أن المطورين يعيدون بناء نفس المكونات في كل صفحة. ما خطة التشخيص والإصلاح المترابطة الصحيحة؟",o:["إعادة بناء الموقع كله من الصفر فورًا","ثلاث مشكلات منفصلة الطبقات: التجاوب يُصلح بتكييف التخطيط مع الشاشات (Responsive)، و500 خلل معالجة في الخادم يُفحص في الخلفية لا في العناوين، وإعادة بناء المكونات تُحل بمكونات قابلة لإعادة الاستخدام من إطار/مكتبة","الثلاثة سببها قاعدة البيانات حتمًا","الثلاثة تُحل بتفعيل HTTPS فقط"],a:1,l:"extreme",e:"قوة بنية الطبقات وفصل المسؤوليات أنها تحوّل «الموقع مكسور» إلى تشخيصات موضعية: عرض وتخطيط، معالجة خادم، وكفاءة تطوير — وكل إصلاح في طبقته دون عبث ببقية الطبقات."}
+);
+/* ================= منطق الامتحان =================
+   ملاحظة الحماية: ما يلي هو أقوى ما يمكن برمجيًا داخل المتصفح.
+   لا يمكن برمجيًا منع كاميرا خارجية أو أدوات التقاط على مستوى نظام
+   التشغيل — لذلك تعمل العلامة المائية وشاشة التشفير كرادع وتتبّع. */
+function $(id){return document.getElementById(id);}
+var studentName='', studentGroup='', studentPhone='', answers={}, current=0, tabSwitches=0, startTimeMs=null, submitted=false, timerInt=null, examStarted=false, terminationReason='';
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function identityLabel(){ return studentName+' • '+studentGroup+' • '+studentPhone+' • سؤال '+(current+1); }
+/* ---------- حفظ واستعادة الجلسة عند Reload ----------
+   تُحفظ في localStorage: رقم السؤال الحالي (currentIndex)، الإجابات
+   المختارة، الوقت المتبقي، عداد مرات الخروج من التبويب، وحالة الجلسة
+   (in-progress = قيد الحل / submitted = تم التسليم). عند إعادة تحميل
+   الصفحة: جلسة قيد الحل تُستأنف على نفس السؤال بنفس البيانات دون
+   الرجوع لصفحة تسجيل الاسم، وجلسة مُسلَّمة تعود لشاشة النتيجة فقط. */
+function computeRemaining(){
+  if(!startTimeMs) return EXAM_DURATION_SECONDS;
+  return Math.max(0, EXAM_DURATION_SECONDS - Math.floor((Date.now()-startTimeMs)/1000));
+}
+function readSession(){ try{ var r=localStorage.getItem(LS_SESSION); return r?JSON.parse(r):null; }catch(_){ return null; } }
+function readStoredResult(){ try{ var r=localStorage.getItem(LS_RESULT); return r?JSON.parse(r):null; }catch(_){ return null; } }
+function saveSessionProgress(){
+  if(!studentName) return;
+  try{
+    var remain=computeRemaining();
+    var status=submitted?'submitted':'in-progress';
+    localStorage.setItem(LS_CURRENT,String(current));
+    localStorage.setItem(LS_ANS,JSON.stringify(answers));
+    localStorage.setItem(LS_REMAIN,String(remain));
+    localStorage.setItem(LS_SWITCH,String(tabSwitches));
+    localStorage.setItem(LS_STATE,status);
+    localStorage.setItem(LS_SESSION,JSON.stringify({
+      status:status, currentIndex:current, answers:answers,
+      remainingSeconds:remain, tabSwitchCount:tabSwitches,
+      startTimeMs:startTimeMs, studentName:studentName,
+      groupName:studentGroup, phoneNumber:studentPhone, savedAt:Date.now()
+    }));
+  }catch(_){}
+}
+function persistRemaining(remain){
+  try{
+    localStorage.setItem(LS_REMAIN,String(remain));
+    var s=readSession(); if(s){ s.remainingSeconds=remain; s.currentIndex=current; s.tabSwitchCount=tabSwitches; s.savedAt=Date.now(); localStorage.setItem(LS_SESSION,JSON.stringify(s)); }
+  }catch(_){}
+}
+function saveStoredResult(res){
+  try{
+    localStorage.setItem(LS_RESULT,JSON.stringify(res));
+    localStorage.setItem(LS_STATE,'submitted');
+    var s=readSession()||{}; s.status='submitted'; s.currentIndex=current; s.answers=answers; s.tabSwitchCount=tabSwitches; s.studentName=studentName; s.groupName=studentGroup; s.phoneNumber=studentPhone; s.startTimeMs=startTimeMs;
+    localStorage.setItem(LS_SESSION,JSON.stringify(s));
+  }catch(_){}
+}
+function updateStoredResultStatus(text, cls){
+  try{ var r=readStoredResult(); if(r){ r.sendStatusText=text; r.sendStatusClass=cls||''; localStorage.setItem(LS_RESULT,JSON.stringify(r)); } }catch(_){}
+}
+window.addEventListener('pagehide',function(){ if(examStarted && !submitted) saveSessionProgress(); });
+window.addEventListener('beforeunload',function(){ if(examStarted && !submitted) saveSessionProgress(); });
+
+function isExamOpen(){
+  if (BYPASS_TIME_WINDOW_FOR_TESTING) return true;
+  /* >>> سطر التحقق من الوقت والتاريخ: متاح في ALLOWED_DATE فقط، من 15:00 حتى 00:00 (منتصف الليل) <<< */
+  var now=new Date();
+  var ymd=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  return ymd===ALLOWED_DATE && now.getHours()>=15;
+}
+function fmtTime(d){return d.toLocaleString('ar-EG');}
+/* ---------- توحيد الاسم ومنع تكرار المحاولة (localStorage) ----------
+   يُوحَّد الاسم (مسافات زائدة، همزات، إ/أ/آ، ى/ي، ة/ه، تشكيل وتطويل)
+   ويُحفظ سجل المحاولة بمجرد بدء الامتحان، ثم تُحدَّث حالته عند التسليم.
+   أي محاولة جديدة بنفس الاسم الموحّد من نفس المتصفح/الجهاز تُمنع. */
+function normalizeName(n){
+  return String(n||'')
+    .replace(/[\u064B-\u0652\u0670]/g,'')
+    .replace(/\u0640/g,'')
+    .replace(/[إأآ]/g,'ا')
+    .replace(/ى/g,'ي')
+    .replace(/ة/g,'ه')
+    .replace(/ؤ/g,'و')
+    .replace(/ئ/g,'ي')
+    .replace(/\s+/g,' ')
+    .trim().toLowerCase();
+}
+function readAttempt(){ try{ var raw=localStorage.getItem(LS_ATTEMPT); return raw?JSON.parse(raw):null; }catch(_){ return null; } }
+function saveAttempt(att){ try{ localStorage.setItem(LS_ATTEMPT,JSON.stringify(att)); }catch(_){ } }
+function blockedByPreviousAttempt(name){
+  var att=readAttempt(); if(!att || !att.normalized) return false;
+  if(att.normalized!==normalizeName(name)) return false;
+  var box=$('duplicateBox'); if(!box) return true;
+  box.textContent = att.status==='submitted'
+    ? 'لقد أتممت محاولة الامتحان بالفعل بهذا الاسم، وتم تسجيل نتيجتك. لا يمكن إعادة فتح الامتحان أو التسجيل مرة أخرى بنفس الاسم من نفس المتصفح/الجهاز.'
+    : 'لقد بدأت محاولة الامتحان بالفعل بهذا الاسم من هذا المتصفح/الجهاز. لا يمكن بدء محاولة جديدة أو التسجيل مرة أخرى بنفس الاسم.';
+  box.classList.remove('hidden');
+  return true;
+}
+function shuffleNote(){ /* الأسئلة ثابتة الترتيب حسب المستوى: 1-50 متوسط، 51-70 صعب، 71-100 متقدم */ }
+
+/* ---------- العلامة المائية ---------- */
+function buildWatermark(){
+  var wm=$('wmLayer'); if(!wm) return;
+  var txt=identityLabel();
+  var html=''; for(var i=0;i<56;i++) html+='<span>'+escHtml(txt)+'</span>';
+  wm.innerHTML=html; wm.setAttribute('data-wm','1');
+}
+/* ---------- طبقة التشويش البصري الديناميكية (Canvas) ----------
+   خطوط قطرية خفيفة متحركة + اسم الطالب مكررًا ومائلًا خلف السؤال.
+   تظل الأسئلة مقروءة للعين أثناء الحل، بينما تُحدث الخطوط المتحركة
+   تداخلًا بصريًا (مواريه) عند تصوير الشاشة بهاتف خارجي وتربط أي
+   صورة ملتقطة باسم الطالب ورقم السؤال. */
+var fxOffset=0;
+function drawFx(){
+  var cv=$('fxCanvas'), card=$('qcard'); if(!cv||!card) return;
+  var w=card.clientWidth, h=card.clientHeight; if(!w||!h) return;
+  if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+  var ctx=cv.getContext('2d'); if(!ctx) return;
+  ctx.clearRect(0,0,w,h);
+  fxOffset=(fxOffset+3)%14;
+  ctx.lineWidth=1;
+  for(var x=-h+fxOffset; x<w; x+=14){
+    ctx.strokeStyle=(Math.round((x-fxOffset)/14)%2===0)?'rgba(39,199,236,0.07)':'rgba(140,170,220,0.06)';
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+h,h); ctx.stroke();
+  }
+  /* نقاط تداخل خفيفة متحركة — تزيد تشويش أي تصوير خارجي دون حجب المحتوى */
+  ctx.fillStyle='rgba(39,199,236,0.075)';
+  var dotOff=fxOffset%22;
+  for(var dy=-11+dotOff; dy<h+22; dy+=22){ for(var dx=((Math.round(dy/22)%2)?11:0)-11+dotOff; dx<w+22; dx+=22){ ctx.beginPath(); ctx.arc(dx,dy,1.1,0,6.2832); ctx.fill(); } }
+  ctx.save();
+  ctx.translate(w/2,h/2); ctx.rotate(-0.42);
+  ctx.font='900 14px Cairo, Tahoma, sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(140,170,220,0.11)';
+  var label=identityLabel();
+  for(var ry=-h; ry<h; ry+=56){ for(var rx=-w; rx<w; rx+=380){ ctx.fillText(label, rx, ry); } }
+  ctx.restore();
+}
+setInterval(function(){ if(examStarted && !submitted) drawFx(); },900);
+window.addEventListener('resize',function(){ if(examStarted && !submitted) drawFx(); });
+/* حماية العلامة المائية من الإزالة/الإخفاء: مراقب يعيد بناءها فورًا */
+var wmObserver=new MutationObserver(function(){
+  var wm=$('wmLayer');
+  if(examStarted && wm && (!wm.getAttribute('data-wm') || wm.children.length<10 || wm.style.display==='none' || wm.style.opacity==='0')){
+    wm.removeAttribute('style'); buildWatermark();
+  }
+});
+wmObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+setInterval(function(){ if(examStarted && !submitted){ var wm=$('wmLayer'); if(wm && wm.children.length<10) buildWatermark(); } },1500);
+
+/* ---------- منع النسخ/القص/اللصق/التحديد/النقر الأيمن ---------- */
+['copy','cut','paste','contextmenu','selectstart','dragstart'].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    e.preventDefault();
+  });
+});
+/* ---------- منع اختصارات أدوات المطور/الطباعة/الحفظ + رصد PrintScreen ---------- */
+document.addEventListener('keydown',function(e){
+  var k=e.key||'';
+  var blocked = k==='F12'
+    || (e.ctrlKey && e.shiftKey && ['I','J','C'].indexOf(k.toUpperCase())>-1)
+    || (e.ctrlKey && ['u','s','p','U','S','P'].indexOf(k)>-1)
+    || (e.metaKey && e.altKey && ['i','I'].indexOf(k)>-1);
+  if(k==='PrintScreen'){ e.preventDefault(); forceTerminate('blocked-action'); return; }
+  if(blocked){ e.preventDefault(); if(examStarted && !submitted) forceTerminate('blocked-action'); }
+});
+window.addEventListener('keyup',function(e){ if(e.key==='PrintScreen' && examStarted && !submitted) forceTerminate('blocked-action'); });
+
+/* ---------- رصد مغادرة التبويب / فقدان التركيز ----------
+   نظام التحذيرات: أول 3 مرات خروج من التبويب أو فقدان للتركيز تُحتسب
+   مخالفات، ويظهر للطالب تحذير واضح بعدد المخالفات المستهلكة والمتبقية
+   (المخالفة 1 من 3، 2 من 3، 3 من 3) دون إغلاق الامتحان أو تسليمه.
+   في المرة الرابعة (بعد استنفاد التحذيرات الثلاثة): تظهر الشاشة الزرقاء
+   ويُنهى الامتحان ويُسلَّم تلقائيًا، مع تسجيل سبب الإنهاء وعدد مرات
+   الخروج في البيانات المرسلة إلى Google Sheet. */
+var blueActive=false, awayState=false;
+function showBlueScreen(){
+  $('blueName').textContent=studentName;
+  var enc=''; var chars='ABCDEF0123456789#%&@'; for(var i=0;i<160;i++) enc+=chars[Math.floor(Math.random()*chars.length)];
+  $('blueEnc').textContent=enc;
+  $('blueScreen').classList.add('show');
+}
+function forceTerminate(reasonCode){
+  if(!examStarted || submitted || blueActive) return;
+  blueActive=true;
+  var wm=$('warnModal'); if(wm) wm.classList.remove('show');
+  showBlueScreen();
+  setTimeout(function(){ submitExam(reasonCode); },900);
+}
+function registerTabExit(){
+  if(!examStarted || submitted || blueActive) return;
+  /* مغادرة واحدة قد تُطلق حدثين معًا (visibility + blur) — تُحتسب مرة واحدة
+     حتى يعود الطالب للتبويب (focus / visible) فتُعاد تهيئة الحالة. */
+  if(awayState) return; awayState=true;
+  tabSwitches++;
+  try{
+    localStorage.setItem(LS_SWITCH,String(tabSwitches));
+    var att=readAttempt(); if(att){ att.tabSwitchCount=tabSwitches; saveAttempt(att); }
+  }catch(_){}
+  saveSessionProgress();
+  if(tabSwitches>MAX_TAB_WARNINGS){ forceTerminate('tab-limit'); return; }
+  var remaining=MAX_TAB_WARNINGS-tabSwitches;
+  $('warnCount').textContent='المخالفة '+tabSwitches+' من '+MAX_TAB_WARNINGS;
+  $('warnText').textContent= remaining>0
+    ? 'لقد غادرت تبويب الامتحان أو فقدت التركيز عنه. تبقّى لك '+remaining+(remaining===1?' تحذير واحد':' تحذيران')+' فقط — وعند المخالفة الرابعة سيتم إغلاق الامتحان وتسليمه تلقائيًا فورًا.'
+    : 'لقد غادرت تبويب الامتحان أو فقدت التركيز عنه، وهذا هو التحذير الأخير (المخالفة 3 من 3). أي مغادرة أخرى ستُنهي الامتحان وتسلّمه تلقائيًا فورًا.';
+  $('warnModal').classList.add('show');
+}
+$('warnOk').addEventListener('click',function(){ $('warnModal').classList.remove('show'); awayState=false; });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden) registerTabExit();
+  else awayState=false;
+});
+window.addEventListener('blur',function(){ registerTabExit(); });
+window.addEventListener('focus',function(){ awayState=false; });
+
+/* ---------- بدء / استئناف الامتحان ---------- */
+function checkWindow(){
+  if(!isExamOpen()){ $('closedBox').classList.remove('hidden'); $('loginPanel').classList.add('hidden'); var hero=$('loginHero'); if(hero) hero.classList.add('hidden'); return false; }
+  return true;
+}
+function beginExam(name, group, phone){
+  studentName=name; studentGroup=group; studentPhone=phone;
+  /* بداية جديدة دائمًا: لا استئناف ولا إعادة — سجل المحاولة يُحفظ فور البدء
+     (الحالة started) بالاسم الموحّد، فتُمنع أي محاولة أخرى بنفس الاسم. */
+  startTimeMs=Date.now(); answers={}; tabSwitches=0;
+  try{
+    localStorage.setItem(LS_START,String(startTimeMs));
+    localStorage.setItem(LS_NAME,name);
+    localStorage.setItem(LS_GROUP,group);
+    localStorage.setItem(LS_PHONE,phone);
+    localStorage.setItem(LS_ANS,'{}');
+    localStorage.setItem(LS_SWITCH,'0');
+    localStorage.removeItem(LS_DONE);
+    saveAttempt({normalized:normalizeName(name), name:name, groupName:group, phoneNumber:phone, status:'started',
+      startTime:new Date(startTimeMs).toISOString(), tabSwitchCount:0, terminationReason:''});
+  }catch(_){}
+  examStarted=true; submitted=false; current=0;
+  try{ localStorage.removeItem(LS_RESULT); }catch(_){}
+  saveSessionProgress();
+  $('loginScreen').classList.add('hidden'); $('resultScreen').classList.add('hidden'); $('examScreen').classList.remove('hidden');
+  $('headName').textContent=name;
+  $('headGroup').textContent=group;
+  $('headPhone').textContent=phone;
+  buildPalette(); renderQuestion(); startTimer();
+  window.scrollTo(0,0);
+}
+function loginFail(input, msg){
+  var err=$('loginError'); err.textContent=msg; err.classList.remove('hidden');
+  ['studentName','groupName','phoneNumber'].forEach(function(id){ $(id).style.borderColor=''; });
+  if(input){ input.focus(); input.style.borderColor='var(--red)'; }
+}
+$('startBtn').addEventListener('click',function(){
+  if(!checkWindow()) return;
+  var name=$('studentName').value.trim();
+  var group=$('groupName').value.trim();
+  var phone=$('phoneNumber').value.replace(/[\s-]/g,'');
+  $('loginError').classList.add('hidden');
+  /* لا يبدأ الامتحان إلا بعد إدخال الحقول الثلاثة كلها بشكل صحيح */
+  if(name.split(/\s+/).length<2 || name.length<6){ loginFail($('studentName'),'من فضلك أدخل الاسم الكامل بشكل صحيح (الاسم الأول واسم العائلة على الأقل).'); return; }
+  if(group.length<2){ loginFail($('groupName'),'من فضلك أدخل اسم المجموعة.'); return; }
+  if(!/^\+?\d{10,15}$/.test(phone)){ loginFail($('phoneNumber'),'من فضلك أدخل رقم موبايل صحيح (أرقام فقط، من 10 إلى 15 رقمًا).'); return; }
+  if(blockedByPreviousAttempt(name)) return; /* منع تكرار التسجيل لنفس الطالب من نفس الجهاز */
+  $('duplicateBox').classList.add('hidden');
+  beginExam(name, group, phone);
+});
+
+/* ---------- عرض الأسئلة والتنقل ---------- */
+var LEVEL_AR={medium:'متوسط',hard:'صعب',extreme:'متقدم جدًا'};
+function renderQuestion(){
+  var item=QUESTIONS[current];
+  $('qNum').textContent='السؤال '+(current+1);
+  $('qText').innerHTML=item.q;
+  var box=$('qOpts'); box.innerHTML='';
+  var letters=['أ','ب','ج','د'];
+  item.o.forEach(function(opt,idx){
+    var b=document.createElement('button'); b.type='button'; b.className='opt'+(answers[current]===idx?' selected':'');
+    b.innerHTML='<span class="letter">'+letters[idx]+'</span><span>'+opt+'</span>';
+    b.addEventListener('click',function(){
+      answers[current]=idx;
+      try{ localStorage.setItem(LS_ANS,JSON.stringify(answers)); }catch(_){}
+      saveSessionProgress();
+      renderQuestion();
+    });
+    box.appendChild(b);
+  });
+  buildWatermark(); drawFx(); updateProgress();
+  document.querySelectorAll('#palette button').forEach(function(pb,i){ pb.classList.toggle('current',i===current); });
+  /* حفظ رقم السؤال الحالي عند كل عرض/تنقّل حتى يُستأنف عليه بعد Reload */
+  if(examStarted && !submitted) saveSessionProgress();
+  else { try{ localStorage.setItem(LS_CURRENT,String(current)); }catch(_){ } }
+}
+function updateProgress(){
+  var n=Object.keys(answers).length;
+  $('answeredCount').textContent=n; $('progressFill').style.width=n+'%';
+}
+function buildPalette(){
+  var p=$('palette'); p.innerHTML='';
+  QUESTIONS.forEach(function(item,i){
+    var b=document.createElement('button'); b.type='button'; b.textContent=i+1;
+    b.addEventListener('click',function(){ current=i; renderQuestion(); window.scrollTo(0,0); });
+    p.appendChild(b);
+  });
+  setInterval(function(){ document.querySelectorAll('#palette button').forEach(function(pb,i){ pb.classList.toggle('answered',answers[i]!==undefined); pb.classList.toggle('current',i===current); }); },800);
+}
+$('prevBtn').addEventListener('click',function(){ if(current>0){ current--; renderQuestion(); window.scrollTo(0,0);} });
+$('nextBtn').addEventListener('click',function(){ if(current<99){ current++; renderQuestion(); window.scrollTo(0,0);} });
+
+/* ---------- المؤقّت: 60 دقيقة محفوظة في localStorage ---------- */
+function startTimer(){
+  if(timerInt) clearInterval(timerInt);
+  timerInt=setInterval(function(){
+    var elapsed=Math.floor((Date.now()-startTimeMs)/1000);
+    var remain=EXAM_DURATION_SECONDS-elapsed;
+    if(remain<=0){ $('timer').textContent='00:00'; persistRemaining(0); submitExam('time'); return; }
+    persistRemaining(remain);
+    var m=Math.floor(remain/60), s=remain%60;
+    var t=$('timer'); t.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    t.classList.toggle('low',remain<=300);
+  },500);
+}
+
+/* ---------- التسليم والتصحيح والإرسال إلى Google Sheet ---------- */
+$('submitBtn').addEventListener('click',function(){
+  var n=Object.keys(answers).length;
+  $('confirmText').textContent='أجبت عن '+n+' سؤال. الأسئلة غير المُجابة تُحتسب خاطئة. هل أنت متأكد من التسليم النهائي؟ لا يمكن التعديل بعد التسليم.';
+  $('confirmModal').classList.add('show');
+});
+$('confirmNo').addEventListener('click',function(){ $('confirmModal').classList.remove('show'); });
+$('confirmYes').addEventListener('click',function(){ $('confirmModal').classList.remove('show'); submitExam(false); });
+
+function submitExam(auto){
+  if(submitted) return; submitted=true; examStarted=false;
+  if(timerInt) clearInterval(timerInt);
+  $('blueScreen').classList.remove('show'); blueActive=false;
+  var correct=0, per={medium:0,hard:0,extreme:0};
+  QUESTIONS.forEach(function(item,i){ if(answers[i]===item.a){ correct++; per[item.l]++; } });
+  var wrong=100-correct, pct=correct; /* كل سؤال بدرجة واحدة: النسبة = عدد الصحيحة */
+  var submitDate=new Date(), startDate=new Date(startTimeMs);
+  try{ localStorage.setItem(LS_DONE,'1'); }catch(_){}
+  $('examScreen').classList.add('hidden'); $('resultScreen').classList.remove('hidden');
+  $('resName').textContent=studentName; $('resGroup').textContent=studentGroup; $('resPhone').textContent=studentPhone; $('resScore').textContent=correct; $('resPct').textContent=pct+'%';
+  $('resCorrect').textContent=correct; $('resWrong').textContent=wrong;
+  $('resStart').textContent=fmtTime(startDate); $('resSubmit').textContent=fmtTime(submitDate);
+  /* سبب الإنهاء يُسجَّل في سجل المحاولة ويُرسل إلى Google Sheet */
+  terminationReason = auto==='time' ? 'انتهاء الوقت (تسليم تلقائي)'
+    : auto==='tab-limit' ? 'تجاوز حد مغادرة التبويب — 4 مرات خروج'
+    : auto==='blocked-action' ? 'محاولة استخدام وسيلة ممنوعة أثناء الامتحان'
+    : 'تسليم يدوي من الطالب';
+  try{
+    var att=readAttempt();
+    if(att){ att.status='submitted'; att.groupName=studentGroup; att.phoneNumber=studentPhone; att.submitTime=submitDate.toISOString(); att.tabSwitchCount=tabSwitches; att.terminationReason=terminationReason; saveAttempt(att); }
+  }catch(_){}
+  $('resMsg').textContent=(auto==='time'?'⏰ انتهى الوقت وتم التسليم تلقائيًا. ':auto==='tab-limit'?'تم إنهاء الامتحان وتسليمه تلقائيًا بعد تجاوز حد مغادرة التبويب. ':auto==='blocked-action'?'تم إنهاء الامتحان وتسليمه تلقائيًا. ':'')+(pct>=85?'ممتاز! إتقان قوي للدروس الثلاثة.':pct>=65?'جيد جدًا.':pct>=50?'مقبول.':'تحتاج مراجعة الدروس الثلاثة جيدًا.');
+  /* حفظ لقطة النتيجة + حالة الجلسة «تم التسليم» حتى يعود Reload لشاشة النتيجة فقط */
+  saveStoredResult({studentName:studentName, groupName:studentGroup, phoneNumber:studentPhone,
+    score:correct, pct:pct, correct:correct, wrong:wrong,
+    startTime:fmtTime(startDate), submitTime:fmtTime(submitDate),
+    resMsg:$('resMsg').textContent, terminationReason:terminationReason,
+    tabSwitchCount:tabSwitches, sendStatusText:'جارٍ حفظ النتيجة…', sendStatusClass:''});
+  /* النتيجة فقط: لا تُعرض الأسئلة ولا الإجابات الصحيحة ولا الشروحات بعد التسليم */
+  /* إرسال تلقائي إلى Google Sheet عبر Apps Script Web App */
+  var payload={studentName:studentName, groupName:studentGroup, phoneNumber:studentPhone, normalizedName:normalizeName(studentName), score:correct, percentage:pct+'%', correct:correct, wrong:wrong,
+    startTime:fmtTime(startDate), submitTime:fmtTime(submitDate), tabSwitchCount:tabSwitches, terminationReason:terminationReason};
+  if(GOOGLE_SCRIPT_URL==='PUT_YOUR_WEB_APP_URL_HERE'){
+    $('sendStatus').className='msg warn';
+    $('sendStatus').textContent='تعذّر حفظ النتيجة تلقائيًا.';
+    updateStoredResultStatus('تعذّر حفظ النتيجة تلقائيًا.','msg warn');
+  } else {
+    fetch(GOOGLE_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        if(/duplicate|already|مسجل مسبق/i.test(t||'')){
+          $('sendStatus').className='msg warn';
+          $('sendStatus').textContent='نتيجتك مسجلة مسبقًا بهذا الاسم — لم يتم إنشاء تسجيل مكرر.';
+          updateStoredResultStatus('نتيجتك مسجلة مسبقًا بهذا الاسم — لم يتم إنشاء تسجيل مكرر.','msg warn');
+        } else {
+          $('sendStatus').textContent='✅ تم حفظ نتيجتك بنجاح.';
+          updateStoredResultStatus('✅ تم حفظ نتيجتك بنجاح.','msg ok');
+        }
+      })
+      .catch(function(){ $('sendStatus').className='msg warn'; $('sendStatus').textContent='تعذّر حفظ النتيجة تلقائيًا.'; updateStoredResultStatus('تعذّر حفظ النتيجة تلقائيًا.','msg warn'); });
+  }
+  try{ localStorage.removeItem(LS_ANS); localStorage.removeItem(LS_START); }catch(_){}
+  window.scrollTo(0,0);
+}
+
+/* ---------- استعادة الجلسة عند فتح/إعادة تحميل الصفحة ---------- */
+function showStoredResult(){
+  var res=readStoredResult(); var att=readAttempt(); var sess=readSession();
+  var src=res||{};
+  studentName=src.studentName||(att&&att.name)||(sess&&sess.studentName)||'';
+  studentGroup=src.groupName||(att&&att.groupName)||(sess&&sess.groupName)||'';
+  studentPhone=src.phoneNumber||(att&&att.phoneNumber)||(sess&&sess.phoneNumber)||'';
+  if(sess && sess.answers) answers=sess.answers;
+  if(sess && typeof sess.tabSwitchCount==='number') tabSwitches=sess.tabSwitchCount;
+  if(sess && sess.startTimeMs) startTimeMs=sess.startTimeMs;
+  submitted=true; examStarted=false;
+  $('loginScreen').classList.add('hidden'); $('examScreen').classList.add('hidden'); $('resultScreen').classList.remove('hidden');
+  $('resName').textContent=studentName; $('resGroup').textContent=studentGroup; $('resPhone').textContent=studentPhone;
+  $('resScore').textContent=(src.score!==undefined?src.score:'—');
+  $('resPct').textContent=(src.pct!==undefined?src.pct+'%':'—');
+  $('resCorrect').textContent=(src.correct!==undefined?src.correct:'—');
+  $('resWrong').textContent=(src.wrong!==undefined?src.wrong:'—');
+  $('resStart').textContent=src.startTime||(att&&att.startTime?fmtTime(new Date(att.startTime)):'');
+  $('resSubmit').textContent=src.submitTime||(att&&att.submitTime?fmtTime(new Date(att.submitTime)):'');
+  $('resMsg').textContent=src.resMsg||'تم تسليم الامتحان بالفعل — هذه نتيجتك المسجلة.';
+  var st=$('sendStatus');
+  if(src.sendStatusText){ st.textContent=src.sendStatusText; if(src.sendStatusClass) st.className=src.sendStatusClass; }
+  else { st.textContent='نتيجتك مسجلة مسبقًا بهذا الاسم.'; }
+  window.scrollTo(0,0);
+}
+function resumeInProgressSession(){
+  var sess=readSession(); var att=readAttempt();
+  var sName='', sGroup='', sPhone='', sStart=null, sAns={}, sCurrent=0, sSwitch=0, sRemain=null;
+  try{
+    sName=localStorage.getItem(LS_NAME)||''; sGroup=localStorage.getItem(LS_GROUP)||''; sPhone=localStorage.getItem(LS_PHONE)||'';
+    var rawStart=localStorage.getItem(LS_START); sStart=rawStart?parseInt(rawStart,10):null;
+    var rawAns=localStorage.getItem(LS_ANS); if(rawAns) sAns=JSON.parse(rawAns)||{};
+    var rawCur=localStorage.getItem(LS_CURRENT); if(rawCur!==null) sCurrent=parseInt(rawCur,10)||0;
+    var rawSw=localStorage.getItem(LS_SWITCH); if(rawSw!==null) sSwitch=parseInt(rawSw,10)||0;
+    var rawRem=localStorage.getItem(LS_REMAIN); if(rawRem!==null) sRemain=parseInt(rawRem,10);
+  }catch(_){}
+  if(sess){
+    if(sess.studentName) sName=sess.studentName;
+    if(sess.groupName) sGroup=sess.groupName;
+    if(sess.phoneNumber) sPhone=sess.phoneNumber;
+    if(sess.startTimeMs) sStart=sess.startTimeMs;
+    if(sess.answers) sAns=sess.answers;
+    if(typeof sess.currentIndex==='number') sCurrent=sess.currentIndex;
+    if(typeof sess.tabSwitchCount==='number') sSwitch=sess.tabSwitchCount;
+    if(typeof sess.remainingSeconds==='number') sRemain=sess.remainingSeconds;
+  }
+  if(!sName && att && att.name){ sName=att.name; sGroup=att.groupName||sGroup; sPhone=att.phoneNumber||sPhone; }
+  if(!sName) return false;
+  studentName=sName; studentGroup=sGroup; studentPhone=sPhone;
+  answers=(sAns && typeof sAns==='object')?sAns:{};
+  current=Math.min(Math.max(parseInt(sCurrent,10)||0,0),QUESTIONS.length-1);
+  tabSwitches=parseInt(sSwitch,10)||0;
+  if(sStart){ startTimeMs=sStart; }
+  else if(sRemain!==null && !isNaN(sRemain)){ startTimeMs=Date.now()-(EXAM_DURATION_SECONDS-Math.max(0,sRemain))*1000; }
+  else { startTimeMs=Date.now(); }
+  try{
+    localStorage.setItem(LS_START,String(startTimeMs)); localStorage.setItem(LS_NAME,studentName);
+    localStorage.setItem(LS_GROUP,studentGroup); localStorage.setItem(LS_PHONE,studentPhone);
+  }catch(_){}
+  examStarted=true; submitted=false; blueActive=false; awayState=false;
+  $('loginScreen').classList.add('hidden'); $('resultScreen').classList.add('hidden'); $('examScreen').classList.remove('hidden');
+  $('headName').textContent=studentName; $('headGroup').textContent=studentGroup; $('headPhone').textContent=studentPhone;
+  buildPalette(); renderQuestion(); startTimer();
+  window.scrollTo(0,0);
+  if(computeRemaining()<=0){ submitExam('time'); }
+  return true;
+}
+function tryRestoreOnLoad(){
+  var state=null, done=null;
+  try{ state=localStorage.getItem(LS_STATE); done=localStorage.getItem(LS_DONE); }catch(_){}
+  var sess=readSession(); var att=readAttempt();
+  var isSubmitted = state==='submitted' || done==='1' || (sess && sess.status==='submitted') || (att && att.status==='submitted');
+  if(isSubmitted){ showStoredResult(); return true; }
+  var hasLegacyStart=false; try{ hasLegacyStart=!!localStorage.getItem(LS_START) && !!localStorage.getItem(LS_NAME); }catch(_){}
+  var isInProgress = state==='in-progress' || (sess && sess.status==='in-progress' && sess.studentName) || hasLegacyStart;
+  if(isInProgress){ return resumeInProgressSession(); }
+  return false;
+}
+
+/* ---------- تهيئة الصفحة ---------- */
+(function init(){
+  /* استعادة نفس السؤال والشاشة عند Reload قبل عرض صفحة تسجيل الاسم */
+  if(tryRestoreOnLoad()) return;
+  checkWindow();
+  /* إن وُجد سجل محاولة سابق على هذا الجهاز، ننبّه الطالب، ونمنع البدء
+     عند كتابة نفس الاسم الموحّد أو الضغط على «بدء الامتحان». */
+  var att=readAttempt();
+  if(att && att.name){
+    $('resumeNote').textContent = att.status==='submitted'
+      ? 'تنبيه: توجد محاولة مكتملة مسجلة على هذا الجهاز باسم «'+att.name+'» — لا يمكن إعادة المحاولة بنفس الاسم.'
+      : 'تنبيه: توجد محاولة بدأت بالفعل على هذا الجهاز باسم «'+att.name+'» — لا يمكن بدء محاولة جديدة بنفس الاسم.';
+  }
+  $('studentName').addEventListener('input',function(){
+    var v=this.value.trim();
+    var a2=readAttempt();
+    if(a2 && v && normalizeName(v)===a2.normalized){
+      blockedByPreviousAttempt(v);
+      $('startBtn').disabled=true;
+    } else {
+      $('duplicateBox').classList.add('hidden');
+      $('startBtn').disabled=false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
